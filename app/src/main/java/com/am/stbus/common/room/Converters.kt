@@ -61,7 +61,7 @@ class Converters {
         return value?.let { json.decodeFromString<List<BusStopRoute>>(it) }
     }
 
-    // Obavijesti su @Serializable (sealed NewsBlock), pa kotlinx.serialization
+    // Obavijesti su @Serializable, pa kotlinx.serialization
     @TypeConverter
     fun fromNewsDetail(value: NewsDetail): String {
         return json.encodeToString(value)

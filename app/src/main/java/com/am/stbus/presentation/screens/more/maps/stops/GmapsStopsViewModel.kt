@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.maps
+package com.am.stbus.presentation.screens.more.maps.stops
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

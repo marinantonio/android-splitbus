@@ -409,10 +409,6 @@
     <string name="news_open_in_browser">Open in browser</string>
     <string name="news_share">Share</string>
     <string name="news_attachments">Attachments</string>
-    <string name="news_attachment_image">Image</string>
-    <string name="news_attachment_unsupported_title">Preview not available</string>
-    <string name="news_attachment_unsupported_desc">This file can\'t be shown in the app. You can open it in the browser.</string>
-    <string name="news_attachment_error_title">Couldn\'t download the file</string>
 
     <!-- About -->
     <string name="about_version">Version %1$s (%2$d)</string>

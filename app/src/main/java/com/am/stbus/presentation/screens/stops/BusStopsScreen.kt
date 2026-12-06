@@ -157,7 +157,7 @@ fun BusStopItemView(
             }
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text(text = formatBusStopName(busStop.name))
+        Text(text = busStop.name ?: "")
     }
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 16.dp),

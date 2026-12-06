@@ -59,7 +59,8 @@ auto-wired.
       being cleared can't disconnect a newly opened map.
     - **Don't start or stop the hub from `viewModelScope` in `onCleared()`/`onDispose`.** That scope
       is already cancelled there, which was the original "hub never reconnects" bug.
-    - `GmapsScreen` drives it from the lifecycle: `ON_RESUME` → `viewModel.onResume()` (connect),
+   - `GmapsRoutesScreen` drives it from the lifecycle: `ON_RESUME` → `viewModel.onResume()`
+     (connect),
       `ON_PAUSE` and leaving the screen → `viewModel.onPause()` (disconnect).
 3. **Scraped promet-split.hr HTML** for timetables. `TimetablesRepository` uses Jsoup to find the
    line's id from the "sve-linije" `<select>` by matching `BusLine.websiteTitle`, then parses
@@ -72,7 +73,7 @@ auto-wired.
    generated `app/schemas/.../<version>.json` exactly, and commit that JSON. `Converters` stores
    `TimetableDetailData` as Gson JSON, `List<BusStopRoute>` with kotlinx.serialization (the model is
    `@Serializable`), and `ZonedDateTime` as ISO strings. Use ThreeTenABP (`org.threeten.bp`), not
-   `java.time`, because minSdk is 23.
+   `java.time`, because minSdk is 24 (`java.time` needs 26).
 5. **Static data** in `data/services/static/`. `BusLinesData.kt` hard-codes every line. Line titles
    are string resource IDs (`R.string.busXX`), and `websiteTitle` must exactly match the label on
    promet-split.hr for scraping to work. Bus stops are **not** static anymore. They come from the
@@ -81,7 +82,8 @@ auto-wired.
 ### News (Obavijesti) and the More tab
 
 The More (Ostalo) tab has three categories, styled like the Favourites headers: **Promet Split**
-(`primary`): News, Promet web and the Promet Split app (`openPrometApp()`: launches
+(`primary`): News, Promet web (opens `PROMET_URL` in the browser, no in-app WebView) and the Promet
+Split app (`openPrometApp()`: launches
 `hr.prometsplit.mobile`, else Google Play; the package is declared in the manifest `<queries>`);
 **Maps** (`tertiary`): the two interactive maps; **App settings**
 (`onBackground`): Report a bug (a `mailto:` to `DEVELOPER_EMAIL` with the app version and device,
@@ -94,27 +96,24 @@ News is scraped from `promet-split.hr/obavijesti` (only the first page, 10 items
 with the same
 local/remote pattern as timetables:
 
-- **`PrometNewsParser`** (`data/services/news/`) parses the list (`article.c-article-card`) and the
-  detail (`.c-article-detail__body`, old template `.EDN_article_content`). The body is turned into
-  `NewsBlock`s (paragraph, heading, bullet) of styled `NewsSpan`s with absolute links, so the UI
-  renders it natively (`AnnotatedString` + `LinkAnnotation`), not in a WebView. Attachments are
-  `a.c-article-document` (`DocumentDownload.ashx`, type and size from the meta line); gallery and
-  inline images are added as attachments too. URLs on the site contain spaces, so `encodeUrl()`
-  encodes them.
+- **`NewsRepository`** holds all the Jsoup logic, like `TimetablesRepository` (the user wants it
+  kept bare-minimum, as in 3.2.2; no separate parser). It reads the list (`article.c-article-card`)
+  and the detail body (`.c-article-detail__body`, old template
+  `.EDN_article_content`). The body is stored as HTML, with images removed and links made
+  absolute, and the screen renders it with Compose's `AnnotatedString.fromHtml()`. Attachments are
+  only the `a.c-article-document` links at the bottom of a notice (title + the site's meta text,
+  e.g. "pdf (552,15 KB)"). Gallery and inline images are deliberately ignored. URLs on the site
+  contain spaces, so `encodeUrl()` replaces them with `%20`.
 - **Room (DB v4):** `NewsListItemCached` (with `position`, `storedAt` in `CacheInfo.NEWS_LIST`) and
   `NewsDetailCached` (`NewsDetail` as kotlinx JSON + `storedAt`). `replaceNewsList` also deletes
-  details that are no longer on the list. The list refreshes in the background after 30 minutes
-  (`NEWS_LIST_REFRESH_MINUTES`), a detail after 24 hours (`NEWS_DETAIL_REFRESH_HOURS`). An empty
+  details that are no longer on the list. The list refreshes in the background once it's a day old
+  (`NEWS_LIST_REFRESH_HOURS`, chosen by the user), a detail after 24 hours
+  (`NEWS_DETAIL_REFRESH_HOURS`). An empty
   parse result throws, so good cached data is never overwritten.
-- **Attachments open in the app** (`NewsAttachmentScreen`). Promet sends every attachment as
-  `application/octet-stream` with `Content-Disposition: attachment`, which WebView and the browser
-  can't show, which is why tapping them used to fail. `NewsRepository.getAttachment()` downloads to
-  `cacheDir/news_attachments` (last 10 kept) and detects the type from the file signature. PDFs are
-  rendered with `PdfRenderer` (`PdfDocument`, all calls on one serial dispatcher; `close()` doesn't
-  use `viewModelScope`), images with `BitmapFactory` (downsampled). Anything else, or a broken or
-  protected PDF, shows "Open in browser" instead of crashing. Pinch-zoom is `ZoomState`: at 1x a
-  single finger is left to the `LazyColumn`; when zoomed, vertical pan past the edge scrolls the
-  list.
+- **Attachments and links open externally** (`Context.openUrl()`: browser, which downloads the
+  file for a PDF viewer). The user chose this deliberately; an in-app PDF/image viewer was built
+  and removed as overkill, so don't bring it back without asking. `mailto:` links go to
+  `sendEmail()`.
 
 ### Caching pattern (timetables)
 
@@ -183,7 +182,8 @@ and don't expose `Flow`/`StateFlow` to screens.
 
 There are two maps on the More (Ostalo) tab:
 
-- **Live buses** (`GmapsScreen`): SignalR vehicles. Tapping a bus selects its line (`selectedLine`).
+- **Live buses** (`GmapsRoutesScreen`): SignalR vehicles. Tapping a bus selects its line
+  (`selectedLine`).
   From then on, only that line's buses are drawn (`isVisible`), plus its route and a chip. Opening
   from timetable detail does the same. Only the chip's X (or tapping a bus of that line again)
   clears the selection and shows all buses again. Tapping the map deliberately doesn't. The chip

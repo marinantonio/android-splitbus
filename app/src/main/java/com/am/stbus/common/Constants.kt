@@ -55,8 +55,8 @@ object Constants {
     // Oblike ruta (GTFS) provjeravamo jednom mjesecno; skidaju se samo ako Promet objavi novi paket
     const val ROUTE_SHAPES_REFRESH_DAYS = 30L
 
-    // Popis obavijesti osvjezavamo u pozadini ako je stariji od 30 minuta
-    const val NEWS_LIST_REFRESH_MINUTES = 30L
+    // Popis obavijesti osvjezavamo u pozadini ako je stariji od dana
+    const val NEWS_LIST_REFRESH_HOURS = 24L
 
     // Sadrzaj obavijesti se rijetko mijenja
     const val NEWS_DETAIL_REFRESH_HOURS = 24L

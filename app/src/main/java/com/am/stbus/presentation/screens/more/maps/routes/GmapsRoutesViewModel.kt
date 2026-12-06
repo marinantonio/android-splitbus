@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.maps
+package com.am.stbus.presentation.screens.more.maps.routes
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -40,7 +40,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
-class GmapsScreenViewModel(
+class GmapsRoutesViewModel(
     private val getLiveVehiclesUseCase: GetLiveVehiclesUseCase,
     private val getLiveVehiclesFromHubConnection: GetLiveVehiclesFromHubConnection,
     private val getBusRouteUseCase: GetBusRouteUseCase,

@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.maps
+package com.am.stbus.presentation.screens.more.maps.common
 
 import android.Manifest
 import android.content.Context

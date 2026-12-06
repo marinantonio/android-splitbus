@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.maps
+package com.am.stbus.presentation.screens.more.maps.routes
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -52,6 +53,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.am.stbus.R
 import com.am.stbus.presentation.screens.common.AppBarScreen
+import com.am.stbus.presentation.screens.more.maps.common.BusMarker
+import com.am.stbus.presentation.screens.more.maps.common.BusRouteLine
+import com.am.stbus.presentation.screens.more.maps.common.BusRouteStops
+import com.am.stbus.presentation.screens.more.maps.common.LocationPermissionAction
+import com.am.stbus.presentation.screens.more.maps.common.SPLIT_CENTER
+import com.am.stbus.presentation.screens.more.maps.common.SelectedRoutesChips
+import com.am.stbus.presentation.screens.more.maps.common.latLngBounds
+import com.am.stbus.presentation.screens.more.maps.common.rememberBusIcons
+import com.am.stbus.presentation.screens.more.maps.common.rememberLocationPermissionState
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -65,14 +75,15 @@ import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun GmapsScreen(
-    viewModel: GmapsScreenViewModel = koinViewModel(),
+fun GmapsRoutesScreen(
+    viewModel: GmapsRoutesViewModel = koinViewModel(),
     // Linija odabrana na detalju linije (npr. "9"); null = karta otvorena s kartice Ostalo
     initialRouteName: String? = null,
     onBackClicked: () -> Unit
 ) {
 
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
@@ -103,7 +114,7 @@ fun GmapsScreen(
         if (routeError != null) {
             Toast.makeText(
                 context,
-                context.getString(R.string.gmaps_route_not_available, routeError),
+                resources.getString(R.string.gmaps_route_not_available, routeError),
                 Toast.LENGTH_SHORT
             ).show()
             viewModel.onRouteErrorShown()
@@ -217,7 +228,7 @@ fun GmapsScreen(
  */
 @Composable
 @GoogleMapComposable
-private fun LiveBusMarkers(viewModel: GmapsScreenViewModel) {
+private fun LiveBusMarkers(viewModel: GmapsRoutesViewModel) {
     val vehicles = viewModel.vehicleData.values
 
     // Ikone za sve linije na karti (ne samo prikazane), da skidanje filtera ne crta ikone ponovno

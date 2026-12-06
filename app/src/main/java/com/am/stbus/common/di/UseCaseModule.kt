@@ -34,7 +34,6 @@ import com.am.stbus.domain.usecases.gmaps.GetLiveVehiclesUseCase
 import com.am.stbus.domain.usecases.gmaps.RefreshRouteShapesUseCase
 import com.am.stbus.domain.usecases.news.GetLocalNewsDetailUseCase
 import com.am.stbus.domain.usecases.news.GetLocalNewsListUseCase
-import com.am.stbus.domain.usecases.news.GetNewsAttachmentUseCase
 import com.am.stbus.domain.usecases.news.GetRemoteNewsDetailUseCase
 import com.am.stbus.domain.usecases.news.GetRemoteNewsListUseCase
 import com.am.stbus.domain.usecases.stops.GetBusStopArrivalsUseCase
@@ -146,12 +145,6 @@ val useCaseModule = module {
 
     single {
         GetRemoteNewsDetailUseCase(
-            newsRepository = get()
-        )
-    }
-
-    single {
-        GetNewsAttachmentUseCase(
             newsRepository = get()
         )
     }

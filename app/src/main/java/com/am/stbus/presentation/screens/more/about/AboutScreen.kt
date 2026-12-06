@@ -78,7 +78,7 @@ import com.am.stbus.common.utils.openUrl
 import com.am.stbus.common.utils.sendEmail
 import com.am.stbus.presentation.screens.common.AppBarScreen
 import com.am.stbus.presentation.theme.SplitBusTheme
-import org.threeten.bp.LocalDate
+import java.util.Calendar
 
 @Composable
 fun AboutScreen(
@@ -98,84 +98,64 @@ fun AboutScreen(
                 .padding(horizontal = 16.dp)
         ) {
             AboutCard {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                AppLogo()
+                Text(
+                    modifier = Modifier.padding(top = 16.dp),
+                    text = stringResource(R.string.app_name),
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Surface(
+                    modifier = Modifier.padding(top = 8.dp),
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primaryContainer
                 ) {
-                    AppLogo()
                     Text(
-                        modifier = Modifier.padding(top = 16.dp),
-                        text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Surface(
-                        modifier = Modifier.padding(top = 8.dp),
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.primaryContainer
-                    ) {
-                        Text(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
-                            text = stringResource(
-                                R.string.about_version,
-                                BuildConfig.VERSION_NAME,
-                                BuildConfig.VERSION_CODE
-                            ),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                    Text(
-                        modifier = Modifier.padding(top = 16.dp),
-                        text = stringResource(R.string.about_app_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
-                    )
-                    AboutButton(
-                        modifier = Modifier.padding(top = 16.dp),
-                        text = stringResource(R.string.about_source_code),
-                        icon = Icons.Rounded.Code,
-                        onClick = { context.openUrl(GITHUB_URL) }
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        text = stringResource(
+                            R.string.about_version,
+                            BuildConfig.VERSION_NAME,
+                            BuildConfig.VERSION_CODE
+                        ),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
+                Text(
+                    modifier = Modifier.padding(top = 16.dp),
+                    text = stringResource(R.string.about_app_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
+                AboutButton(
+                    modifier = Modifier.padding(top = 16.dp),
+                    text = stringResource(R.string.about_source_code),
+                    icon = Icons.Rounded.Code,
+                    onClick = { context.openUrl(GITHUB_URL) }
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
             AboutCard {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(56.dp)
-                            .background(MaterialTheme.colorScheme.tertiaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "AM",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onTertiaryContainer
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column {
-                        Text(
-                            text = stringResource(R.string.about_dev_name),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                        Text(
-                            text = stringResource(R.string.about_dev_role),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
+                Text(
+                    text = stringResource(R.string.about_dev_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.about_dev_role),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 Text(
                     modifier = Modifier.padding(top = 16.dp),
                     text = stringResource(R.string.about_dev_desc),
-                    style = MaterialTheme.typography.bodyMedium
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
                 )
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -197,17 +177,18 @@ fun AboutScreen(
                         }
                     )
                 }
+
+                Text(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 24.dp),
+                    text = "© 2013 – ${Calendar.getInstance().get(Calendar.YEAR)} Antonio Marin",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
             }
 
-            Text(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 24.dp, bottom = 16.dp),
-                text = "© 2013 – ${LocalDate.now().year} Antonio Marin",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
             Spacer(modifier = Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars))
         }
     }
@@ -244,7 +225,10 @@ private fun AboutCard(content: @Composable ColumnScope.() -> Unit) {
         )
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier
+                .padding(20.dp)
+                .fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
             content = content
         )
     }

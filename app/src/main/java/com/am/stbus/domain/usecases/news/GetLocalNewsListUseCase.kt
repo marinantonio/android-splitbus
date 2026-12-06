@@ -24,7 +24,7 @@
 
 package com.am.stbus.domain.usecases.news
 
-import com.am.stbus.common.Constants.NEWS_LIST_REFRESH_MINUTES
+import com.am.stbus.common.Constants.NEWS_LIST_REFRESH_HOURS
 import com.am.stbus.data.models.news.NewsListItem
 import com.am.stbus.domain.repositories.NewsRepository
 import org.threeten.bp.ZonedDateTime
@@ -46,7 +46,7 @@ class GetLocalNewsListUseCase(
                 Result.success(
                     NewsListWithNeedsRefresh(
                         news = news,
-                        needsRefresh = storedAt.plusMinutes(NEWS_LIST_REFRESH_MINUTES)
+                        needsRefresh = storedAt.plusHours(NEWS_LIST_REFRESH_HOURS)
                             .isBefore(ZonedDateTime.now())
                     )
                 )

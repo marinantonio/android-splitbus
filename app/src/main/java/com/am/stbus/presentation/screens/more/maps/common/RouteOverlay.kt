@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.maps
+package com.am.stbus.presentation.screens.more.maps.common
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -56,7 +56,6 @@ import com.am.stbus.data.models.busstop.BusRoute
 import com.am.stbus.data.models.busstop.BusStop
 import com.am.stbus.data.models.busstop.GeoPoint
 import com.am.stbus.data.models.busstop.geoPoint
-import com.am.stbus.presentation.screens.stops.formatBusStopName
 import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.JointType
@@ -169,7 +168,7 @@ fun BusRouteStops(route: BusRoute) {
                 icon = icon,
                 anchor = Offset(0.5f, 0.5f),
                 infoWindowAnchor = Offset(0.5f, 0.2f),
-                title = formatBusStopName(busStop.name),
+                title = busStop.name,
                 zIndex = 1f
             )
         }

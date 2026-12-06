@@ -412,10 +412,6 @@
     <string name="news_open_in_browser">Otvori u pregledniku</string>
     <string name="news_share">Podijeli</string>
     <string name="news_attachments">Privici</string>
-    <string name="news_attachment_image">Slika</string>
-    <string name="news_attachment_unsupported_title">Pregled nije dostupan</string>
-    <string name="news_attachment_unsupported_desc">Ovu datoteku nije moguće prikazati u aplikaciji. Možete je otvoriti u pregledniku.</string>
-    <string name="news_attachment_error_title">Datoteku nije moguće preuzeti</string>
 
     <!-- O aplikaciji -->
     <string name="about_version">Verzija %1$s (%2$d)</string>

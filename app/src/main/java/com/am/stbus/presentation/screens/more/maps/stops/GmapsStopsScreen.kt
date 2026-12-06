@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.maps
+package com.am.stbus.presentation.screens.more.maps.stops
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
@@ -56,6 +56,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
@@ -66,7 +67,16 @@ import com.am.stbus.data.models.busstop.routeNames
 import com.am.stbus.presentation.screens.common.AppBarScreen
 import com.am.stbus.presentation.screens.common.ErrorScreen
 import com.am.stbus.presentation.screens.common.LoadingScreen
-import com.am.stbus.presentation.screens.stops.formatBusStopName
+import com.am.stbus.presentation.screens.more.maps.common.BusRouteLine
+import com.am.stbus.presentation.screens.more.maps.common.BusStopPopupOverlay
+import com.am.stbus.presentation.screens.more.maps.common.LocationPermissionAction
+import com.am.stbus.presentation.screens.more.maps.common.SPLIT_CENTER
+import com.am.stbus.presentation.screens.more.maps.common.SelectedRoutesChips
+import com.am.stbus.presentation.screens.more.maps.common.distinctStops
+import com.am.stbus.presentation.screens.more.maps.common.rememberDotIcon
+import com.am.stbus.presentation.screens.more.maps.common.rememberLocationPermissionState
+import com.am.stbus.presentation.screens.more.maps.common.rememberRouteStopIcon
+import com.am.stbus.presentation.screens.more.maps.common.toLatLng
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -97,6 +107,7 @@ fun GmapsStopsScreen(
     onBackClicked: () -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
 
     LaunchedEffect(focusBusStop) {
         focusBusStop?.let(viewModel::showInitialStop)
@@ -109,7 +120,7 @@ fun GmapsStopsScreen(
         if (routeError != null) {
             Toast.makeText(
                 context,
-                context.getString(R.string.gmaps_route_not_available, routeError),
+                resources.getString(R.string.gmaps_route_not_available, routeError),
                 Toast.LENGTH_SHORT
             ).show()
             viewModel.onRouteErrorShown()
@@ -269,7 +280,7 @@ private fun StopsMap(
                 BusStopPopupOverlay(
                     cameraPositionState = cameraPositionState,
                     position = point.toLatLng(),
-                    title = formatBusStopName(popupStop.name),
+                    title = popupStop.name ?: "",
                     routeNames = routeNames,
                     onClick = {
                         if (routeNames.isNotEmpty()) {
@@ -328,7 +339,7 @@ private fun RouteSelectionDialog(
             Column {
                 Text(text = stringResource(R.string.gmaps_select_title))
                 Text(
-                    text = formatBusStopName(busStop.name),
+                    text = busStop.name ?: "",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

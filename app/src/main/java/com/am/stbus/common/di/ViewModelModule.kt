@@ -26,11 +26,10 @@ package com.am.stbus.common.di
 
 import com.am.stbus.presentation.MainViewModel
 import com.am.stbus.presentation.screens.more.MoreScreenViewModel
-import com.am.stbus.presentation.screens.more.maps.GmapsScreenViewModel
-import com.am.stbus.presentation.screens.more.maps.GmapsStopsViewModel
-import com.am.stbus.presentation.screens.more.news.NewsDetailViewModel
+import com.am.stbus.presentation.screens.more.maps.routes.GmapsRoutesViewModel
+import com.am.stbus.presentation.screens.more.maps.stops.GmapsStopsViewModel
 import com.am.stbus.presentation.screens.more.news.NewsListViewModel
-import com.am.stbus.presentation.screens.more.news.attachment.NewsAttachmentViewModel
+import com.am.stbus.presentation.screens.more.news.detail.NewsDetailViewModel
 import com.am.stbus.presentation.screens.stops.BusStopsViewModel
 import com.am.stbus.presentation.screens.stops.detail.BusStopArrivalsDetailViewModel
 import com.am.stbus.presentation.screens.timetables.detail.TimetablesDetailViewModel
@@ -69,7 +68,7 @@ val viewModelModule = module {
     }
 
     viewModel {
-        GmapsScreenViewModel(
+        GmapsRoutesViewModel(
             getLiveVehiclesUseCase = get(),
             getLiveVehiclesFromHubConnection = get(),
             getBusRouteUseCase = get(),
@@ -102,13 +101,6 @@ val viewModelModule = module {
             url = url,
             getLocalNewsDetailUseCase = get(),
             getRemoteNewsDetailUseCase = get()
-        )
-    }
-
-    viewModel { (url: String) ->
-        NewsAttachmentViewModel(
-            url = url,
-            getNewsAttachmentUseCase = get()
         )
     }
 }

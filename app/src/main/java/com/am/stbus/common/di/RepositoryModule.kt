@@ -62,8 +62,7 @@ val repositoryModule = module {
 
     single {
         NewsRepository(
-            newsDao = get(),
-            cacheDir = androidContext().cacheDir
+            newsDao = get()
         )
     }
 

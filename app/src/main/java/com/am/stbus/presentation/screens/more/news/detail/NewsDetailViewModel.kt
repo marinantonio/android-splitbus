@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.news
+package com.am.stbus.presentation.screens.more.news.detail
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

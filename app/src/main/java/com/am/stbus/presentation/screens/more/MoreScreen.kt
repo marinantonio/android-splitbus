@@ -47,7 +47,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.am.stbus.R
+import com.am.stbus.common.Constants.PROMET_URL
 import com.am.stbus.common.utils.openPrometApp
+import com.am.stbus.common.utils.openUrl
 import com.am.stbus.common.utils.reportBug
 import com.am.stbus.presentation.screens.common.AppBarScreen
 import com.am.stbus.presentation.theme.AppTypography
@@ -56,7 +58,6 @@ import com.am.stbus.presentation.theme.SplitBusTheme
 @Composable
 fun MoreScreen(
     onNewsClicked: () -> Unit,
-    onPrometWebClicked: () -> Unit,
     onGmapsClicked: () -> Unit,
     onGmapsStopsClicked: () -> Unit,
     onAboutClicked: () -> Unit
@@ -86,7 +87,7 @@ fun MoreScreen(
                 title = R.string.information_promet_web,
                 description = R.string.information_promet_desc,
                 showDivider = true,
-                onClicked = onPrometWebClicked
+                onClicked = { context.openUrl(PROMET_URL) }
             )
             MoreScreenRowItem(
                 title = R.string.more_promet_app_title,
@@ -193,7 +194,6 @@ fun MoreScreenPreview() {
         ) {
             MoreScreen(
                 onNewsClicked = {},
-                onPrometWebClicked = {},
                 onGmapsClicked = {},
                 onGmapsStopsClicked = {},
                 onAboutClicked = {}

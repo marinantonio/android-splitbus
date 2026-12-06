@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.maps
+package com.am.stbus.presentation.screens.more.maps.common
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

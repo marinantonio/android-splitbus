@@ -24,7 +24,6 @@
 
 package com.am.stbus.data.models.news
 
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 // Jedna obavijest s popisa na promet-split.hr/obavijesti
@@ -38,52 +37,21 @@ data class NewsListItem(
     val summary: String
 )
 
-// Sadrzaj obavijesti, vec rasclanjen iz HTML-a da ga mozemo prikazati nativno (bez WebViewa)
+// Sadrzaj obavijesti. Tijelo je HTML s promet-split.hr (apsolutni linkovi, bez slika),
+// UI ga prikaze s AnnotatedString.fromHtml
 @Serializable
 data class NewsDetail(
     val title: String,
     val date: String,
-    val blocks: List<NewsBlock>,
+    val html: String,
     val attachments: List<NewsAttachment>
 )
 
-@Serializable
-sealed interface NewsBlock {
-
-    @Serializable
-    @SerialName("paragraph")
-    data class Paragraph(val spans: List<NewsSpan>) : NewsBlock
-
-    @Serializable
-    @SerialName("heading")
-    data class Heading(val spans: List<NewsSpan>) : NewsBlock
-
-    // marker je "•" za <ul> ili "1." za <ol>
-    @Serializable
-    @SerialName("bullet")
-    data class Bullet(val spans: List<NewsSpan>, val marker: String) : NewsBlock
-}
-
-@Serializable
-data class NewsSpan(
-    val text: String,
-    val bold: Boolean = false,
-    val italic: Boolean = false,
-    val underline: Boolean = false,
-    // Apsolutni URL ako je tekst link
-    val url: String? = null
-)
-
+// Dokument s dna obavijesti (a.c-article-document); otvara ga vanjski preglednik/PDF viewer
 @Serializable
 data class NewsAttachment(
-    // Prazan za slike iz galerije/teksta, UI tada prikaze "Slika N"
     val title: String,
     val url: String,
-    // "pdf", "jpg", "docx"... ili "" ako ne znamo
-    val fileType: String,
-    // npr. "552,15 KB", ili ""
-    val size: String
+    // Kako pise na stranici, npr. "pdf (552,15 KB)"
+    val meta: String
 )
-
-// Sto je stvarno skinuto (gledamo prve bajtove, jer Promet sve salje kao octet-stream)
-enum class NewsAttachmentKind { PDF, IMAGE, OTHER }

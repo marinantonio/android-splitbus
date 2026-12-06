@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.more.news
+package com.am.stbus.presentation.screens.more.news.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -43,10 +43,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Description
-import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,7 +58,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -70,9 +70,8 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,12 +80,11 @@ import com.am.stbus.common.utils.openUrl
 import com.am.stbus.common.utils.sendEmail
 import com.am.stbus.common.utils.shareText
 import com.am.stbus.data.models.news.NewsAttachment
-import com.am.stbus.data.models.news.NewsBlock
 import com.am.stbus.data.models.news.NewsDetail
-import com.am.stbus.data.models.news.NewsSpan
-import com.am.stbus.data.services.news.PrometNewsParser
 import com.am.stbus.presentation.screens.common.AppBarScreen
 import com.am.stbus.presentation.screens.common.LoadingScreen
+import com.am.stbus.presentation.screens.more.news.common.NewsDateLabel
+import com.am.stbus.presentation.screens.more.news.common.NewsMessageView
 import org.koin.androidx.compose.koinViewModel
 import org.koin.core.parameter.parametersOf
 
@@ -97,29 +95,22 @@ fun NewsDetailScreen(
     title: String,
     date: String,
     viewModel: NewsDetailViewModel = koinViewModel(key = url) { parametersOf(url) },
-    // Privitak (PDF/slika) otvaramo u aplikaciji
-    onAttachmentClicked: (url: String, title: String) -> Unit,
     onBackClicked: () -> Unit
 ) {
     val context = LocalContext.current
     val pullToRefreshState = rememberPullToRefreshState()
     val pullToRefreshLoading = viewModel.pullToRefreshLoading
     val newsDetail = viewModel.newsDetail
-    val imageTitle = stringResource(R.string.news_attachment_image)
 
+    // Linkove i privitke (PDF...) otvara vanjski preglednik/PDF viewer
     val onLinkClicked: (String) -> Unit = { link ->
-        when {
-            link.startsWith("mailto:", ignoreCase = true) -> context.sendEmail(
+        if (link.startsWith("mailto:", ignoreCase = true)) {
+            context.sendEmail(
                 to = link.substringAfter(':').substringBefore('?'),
                 subject = newsDetail?.title ?: title
             )
-
-            PrometNewsParser.isDocumentUrl(link) -> onAttachmentClicked(
-                link,
-                link.substringBefore('?').substringAfterLast('/').replace("%20", " ")
-            )
-
-            else -> context.openUrl(link)
+        } else {
+            context.openUrl(link)
         }
     }
 
@@ -174,9 +165,7 @@ fun NewsDetailScreen(
                     newsDetail = newsDetail,
                     fallbackTitle = title,
                     fallbackDate = date,
-                    imageTitle = imageTitle,
-                    onLinkClicked = onLinkClicked,
-                    onAttachmentClicked = onAttachmentClicked
+                    onLinkClicked = onLinkClicked
                 )
             }
         }
@@ -188,9 +177,7 @@ private fun NewsDetailContent(
     newsDetail: NewsDetail,
     fallbackTitle: String,
     fallbackDate: String,
-    imageTitle: String,
-    onLinkClicked: (String) -> Unit,
-    onAttachmentClicked: (url: String, title: String) -> Unit
+    onLinkClicked: (String) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -210,8 +197,8 @@ private fun NewsDetailContent(
             )
         }
 
-        itemsIndexed(newsDetail.blocks) { _, block ->
-            NewsBlockView(block = block, onLinkClicked = onLinkClicked)
+        item {
+            NewsBody(html = newsDetail.html, onLinkClicked = onLinkClicked)
         }
 
         if (newsDetail.attachments.isNotEmpty()) {
@@ -225,15 +212,10 @@ private fun NewsDetailContent(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            var imageNumber = 0
-            val titles = newsDetail.attachments.map {
-                it.title.ifBlank { "$imageTitle ${++imageNumber}" }
-            }
-            itemsIndexed(newsDetail.attachments) { index, attachment ->
+            itemsIndexed(newsDetail.attachments) { _, attachment ->
                 AttachmentCard(
                     attachment = attachment,
-                    title = titles[index],
-                    onClick = { onAttachmentClicked(attachment.url, titles[index]) }
+                    onClick = { onLinkClicked(attachment.url) }
                 )
             }
         }
@@ -246,91 +228,40 @@ private fun NewsDetailContent(
 }
 
 @Composable
-private fun NewsBlockView(
-    block: NewsBlock,
+private fun NewsBody(
+    html: String,
     onLinkClicked: (String) -> Unit
 ) {
-    val bodyStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp)
-    when (block) {
-        is NewsBlock.Paragraph -> Text(
-            modifier = Modifier.padding(bottom = 14.dp),
-            text = rememberNewsText(block.spans, onLinkClicked),
-            style = bodyStyle
-        )
-
-        is NewsBlock.Heading -> Text(
-            modifier = Modifier.padding(top = 4.dp, bottom = 10.dp),
-            text = rememberNewsText(block.spans, onLinkClicked),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold
-        )
-
-        is NewsBlock.Bullet -> Row(modifier = Modifier.padding(bottom = 8.dp)) {
-            Text(
-                modifier = Modifier.width(if (block.marker.length > 1) 32.dp else 22.dp),
-                text = block.marker,
-                style = bodyStyle,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                text = rememberNewsText(block.spans, onLinkClicked),
-                style = bodyStyle
-            )
-        }
-    }
-}
-
-@Composable
-private fun rememberNewsText(
-    spans: List<NewsSpan>,
-    onLinkClicked: (String) -> Unit
-): AnnotatedString {
+    val currentOnLinkClicked by rememberUpdatedState(onLinkClicked)
     // Linkovi plavi (tertiary), kao i ostali "otvori nesto" elementi
     val linkColour = MaterialTheme.colorScheme.tertiary
-    return remember(spans, linkColour) {
-        buildAnnotatedString {
-            spans.forEach { span ->
-                val start = length
-                append(span.text)
-                val style = SpanStyle(
-                    fontWeight = if (span.bold) FontWeight.SemiBold else null,
-                    fontStyle = if (span.italic) FontStyle.Italic else null,
-                    textDecoration = if (span.underline) TextDecoration.Underline else null
-                )
-                addStyle(style, start, length)
-                span.url?.let { link ->
-                    addLink(
-                        LinkAnnotation.Clickable(
-                            tag = link,
-                            styles = TextLinkStyles(
-                                style = SpanStyle(
-                                    color = linkColour,
-                                    textDecoration = TextDecoration.Underline
-                                )
-                            ),
-                            linkInteractionListener = { onLinkClicked(link) }
-                        ),
-                        start,
-                        length
-                    )
-                }
+    val text = remember(html, linkColour) {
+        AnnotatedString.fromHtml(
+            htmlString = html,
+            linkStyles = TextLinkStyles(
+                style = SpanStyle(color = linkColour, textDecoration = TextDecoration.Underline)
+            ),
+            linkInteractionListener = { link ->
+                (link as? LinkAnnotation.Url)?.let { currentOnLinkClicked(it.url) }
             }
-        }
+        )
     }
+    Text(
+        modifier = Modifier.padding(bottom = 14.dp),
+        text = text,
+        style = MaterialTheme.typography.bodyLarge.copy(lineHeight = 26.sp)
+    )
 }
 
 @Composable
 private fun AttachmentCard(
     attachment: NewsAttachment,
-    title: String,
     onClick: () -> Unit
 ) {
-    val fileType = attachment.fileType.ifBlank { PrometNewsParser.fileTypeFromUrl(attachment.url) }
-    val icon: ImageVector = when (fileType) {
-        "pdf" -> Icons.Rounded.PictureAsPdf
-        "jpg", "jpeg", "png", "gif", "webp", "bmp" -> Icons.Rounded.Image
-        else -> Icons.Rounded.Description
+    val icon: ImageVector = if (attachment.meta.startsWith("pdf", ignoreCase = true)) {
+        Icons.Rounded.PictureAsPdf
+    } else {
+        Icons.Rounded.Description
     }
     OutlinedCard(
         modifier = Modifier
@@ -360,22 +291,21 @@ private fun AttachmentCard(
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = title,
+                    text = attachment.title,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2
                 )
-                val meta = attachmentMeta(fileType, attachment.size)
-                if (meta.isNotEmpty()) {
+                if (attachment.meta.isNotEmpty()) {
                     Text(
-                        text = meta,
+                        text = attachment.meta,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
             Icon(
-                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant
             )

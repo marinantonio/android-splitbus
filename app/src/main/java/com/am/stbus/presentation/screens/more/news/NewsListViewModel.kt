@@ -37,7 +37,7 @@ import timber.log.Timber
 
 /**
  * Kao vozni red: prvo spremljeni popis, a s Prometa samo ako ga nema ili je stariji od
- * NEWS_LIST_REFRESH_MINUTES. Neuspjelo osvjezavanje zadrzi stari popis.
+ * NEWS_LIST_REFRESH_HOURS (dan). Neuspjelo osvjezavanje zadrzi stari popis.
  */
 class NewsListViewModel(
     private val getLocalNewsListUseCase: GetLocalNewsListUseCase,

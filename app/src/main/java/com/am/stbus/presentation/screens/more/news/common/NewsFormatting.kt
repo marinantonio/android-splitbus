@@ -22,26 +22,35 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.domain.usecases.news
+package com.am.stbus.presentation.screens.more.news.common
 
-import com.am.stbus.data.models.news.NewsAttachmentKind
-import com.am.stbus.domain.repositories.NewsRepository
-import java.io.File
+import org.threeten.bp.DateTimeException
+import org.threeten.bp.LocalDate
 
-data class NewsAttachmentFile(
-    val file: File,
-    val kind: NewsAttachmentKind
-)
+sealed interface NewsDay {
+    data object Today : NewsDay
+    data object Yesterday : NewsDay
 
-class GetNewsAttachmentUseCase(
-    private val newsRepository: NewsRepository
-) {
-    suspend fun run(url: String): Result<NewsAttachmentFile> {
-        return try {
-            val (file, kind) = newsRepository.getAttachment(url)
-            Result.success(NewsAttachmentFile(file = file, kind = kind))
-        } catch (exp: Exception) {
-            Result.failure(exp)
+    // Datum kako pise na stranici, s velikim pocetnim slovom ("Nedjelja, 6.12.2026.")
+    data class Other(val text: String) : NewsDay
+}
+
+private val DATE_REGEX = Regex("""(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})""")
+
+// Datum s popisa ("nedjelja, 6.12.2026.") pretvara u Danas/Jucer, inace ga ostavi kakav je
+fun newsDay(date: String, today: LocalDate): NewsDay {
+    val match = DATE_REGEX.find(date)
+    val parsed = match?.let {
+        try {
+            val (day, month, year) = it.destructured
+            LocalDate.of(year.toInt(), month.toInt(), day.toInt())
+        } catch (exp: DateTimeException) {
+            null
         }
+    }
+    return when (parsed) {
+        today -> NewsDay.Today
+        today.minusDays(1) -> NewsDay.Yesterday
+        else -> NewsDay.Other(date.trim().replaceFirstChar { it.uppercase() })
     }
 }
