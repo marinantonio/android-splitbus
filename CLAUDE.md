@@ -13,7 +13,7 @@ with kotlinx.serialization, Jsoup and SignalR. Dependency versions are in
 ```bash
 ./gradlew assembleDebug              # debug build (applicationId com.am.stbus.dev)
 ./gradlew installDebug               # install on connected device/emulator
-./gradlew buildRelease               # what CI runs on non-master branches
+./gradlew buildRelease               # what CI runs on non-master branches (= buildReleasePreBundle)
 ./gradlew bundleRelease              # release AAB (CI on master → Play internal track)
 ./gradlew lint                       # Android lint
 ./gradlew testDebugUnitTest          # JVM unit tests
@@ -21,9 +21,10 @@ with kotlinx.serialization, Jsoup and SignalR. Dependency versions are in
 ./gradlew connectedDebugAndroidTest  # instrumented tests (needs a device)
 ```
 
-CI uses JDK 17. Real unit tests so far: `BusStopFormattingTest` (bus stop name formatting and
-sorting), `BusStopCachedTest`, `BusStopRoutesTest`, `RoutePathBuilderTest`, `PolylineCodecTest` and
-`GtfsRouteShapesParserTest`. The rest are the template `ExampleUnitTest` and
+CI uses JDK 21 (matches `gradle/gradle-daemon-jvm.properties`). Real unit tests so far:
+`BusStopCachedTest`, `BusStopRoutesTest`,
+`RoutePathBuilderTest`, `PolylineCodecTest` and `GtfsRouteShapesParserTest`. The rest are the
+template `ExampleUnitTest` and
 `ExampleInstrumentedTest`.
 
 ## Secrets and build-time config
@@ -63,8 +64,12 @@ auto-wired.
      (connect),
       `ON_PAUSE` and leaving the screen → `viewModel.onPause()` (disconnect).
 3. **Scraped promet-split.hr HTML** for timetables. `TimetablesRepository` uses Jsoup to find the
-   line's id from the "sve-linije" `<select>` by matching `BusLine.websiteTitle`, then parses
-   `table.c-vozni-red__table`. A change in the website markup breaks timetables.
+   line's path in the "sve-linije" `<select>` by matching `BusLine.websiteTitle`, opens it, then
+   parses `table.c-vozni-red__table`. Trogir and Šolta lines aren't on sve-linije, so for lines in
+   `TROGIR_BUS_LINES`/`SOLTA_BUS_LINES` it searches their own area pages instead (`linesUrlFor()`).
+   The match is `option:contains(websiteTitle)`: a case-insensitive substring match whose first
+   hit wins. So `websiteTitle` must match **exactly one** option on its page (e.g. plain `"TROGIR"`
+   used to hit line 37 first). A change in the website markup breaks timetables.
 4. **Room** (`common/room/AppDatabase.kt`, DB name `split-bus-db`, version `Constants.DB_VERSION`).
    Schemas are exported to `app/schemas/`. Migrations are defined inline in `AppModule.kt`, and the
    database falls back to a destructive migration. When you change an entity, bump `DB_VERSION` and
@@ -170,11 +175,9 @@ and don't expose `Flow`/`StateFlow` to screens.
     - A failed refresh keeps the old data and doesn't touch `storedAt`.
 - **Instant tab return:** the load runs on `viewModelScope` (Main.immediate), and the repository's
   memory hit doesn't suspend, so a recreated ViewModel has the stops before the first frame.
-- **`presentation/screens/stops/BusStopFormatting.kt`:**
-    - `formatBusStopName()` turns API ALL-CAPS names into title case. Words with digits stay as they
-      are, and abbreviations in `BUS_STOP_ABBREVIATIONS` (HNK, KBC, …) stay in capitals; add any new
-      ones there.
-    - Search filters the raw names.
+- **Stop names are shown exactly as the API sends them (ALL CAPS).** This is deliberate; a
+  title-case formatter (`formatBusStopName`) was tried and removed, so don't bring it back without
+  asking.
 - **`sortedByRouteCount()`** (in `data/models/busstop/BusStop.kt`) orders stops by the number of
   distinct routes, descending. The sort is stable, so ties keep the API's alphabetical order.
 

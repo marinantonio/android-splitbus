@@ -272,7 +272,7 @@
     <string name="bus131">Spinut - Žnjan - Duilovo</string>
     <string name="bus132">Duilovo - Žnjan - Spinut</string>
     <string name="bus141">Brda - Kopilica - Dubrovačka - Hospitals - Pazdigrad - Duilovo - Žnjan</string>
-    <string name="bus142">Pazdigrad - Poljička - Hospitals - Dubrovačka - Kopilica - Brda</string>
+    <string name="bus142">Žnjan - Duilovo - Poljička - Hospitals - Dubrovačka - Kopilica - Brda</string>
     <string name="bus15">Duilovo - Žnjan - Ferry Port - Duilovo</string>
     <string name="bus171">Spinut - Lora - Kampus - Trstenik</string>
     <string name="bus172">Trstenik - Kampus - Lora - Spinut</string>
@@ -378,11 +378,11 @@
     <string name="bus521">Trogir - Vrsine - Marina - Vinovac</string>
     <string name="bus522">Vinovac - Blizina - Marina - Dograde - Vrsine - Trogir</string>
 
-    <!-- Trogir -->
-    <string name="buss1">Maslinica</string>
-    <string name="buss2">Rogač - Grohote - Srednje Selo</string>
-    <string name="buss3">Stomorska - Gornje Selo</string>
-    <string name="buss4">Rogač - Grohote - Nečujam</string>
+    <!-- Solta -->
+    <string name="buss1">Stomorska - Gornje Selo - Nečujam - Grohote - Rogač</string>
+    <string name="buss2">Rogač - Grohote - Nečujam - Gornje Selo - Stomorska</string>
+    <string name="buss3">Maslinica - Donje Selo - Srednje Selo - Grohote - Rogač</string>
+    <string name="buss4">Rogač - Grohote - Srednje Selo - Donje Selo - Maslinica</string>
 
 
     <!-- More -->

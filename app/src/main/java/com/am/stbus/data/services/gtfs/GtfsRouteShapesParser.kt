@@ -165,7 +165,7 @@ object GtfsRouteShapesParser {
         val stream = openFile(name) ?: throw IllegalStateException("GTFS is missing $name")
         stream.bufferedReader(Charsets.UTF_8).use { reader ->
             val header = reader.readCsvLine()
-                ?.map { it.removePrefix("﻿").trim() }
+                ?.map { it.removePrefix("\uFEFF").trim() }
                 ?: return
             val row = HashMap<String, String>(header.size * 2)
             while (true) {

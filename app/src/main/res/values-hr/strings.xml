@@ -189,7 +189,7 @@
     <string name="snippet_loading_title">Preuzimanje &#8230;</string>
     <string name="snippet_loading_desc">Skidaju se najnoviji podatci, molimo Vas za strpljenje!</string>
     <string name="snippet_error_symbol">;(</string>
-    <!--    <string name="snippet_error_title">Nema podataka!</string>-->
+    <string name="snippet_error_title">Nema podataka!</string>
     <string name="snippet_error_desc">Ovo se može dogoditi ako Promet Split napravi neočekivane promjene na svojoj internet stranici.</string>
     <string name="snippet_error_report">Prijava greške</string>
     <string name="snippet_error_promet">Promet Web</string>
@@ -275,7 +275,7 @@
     <string name="bus131">Spinut - Žnjan - Duilovo</string>
     <string name="bus132">Duilovo - Žnjan - Spinut</string>
     <string name="bus141">Brda - Kopilica - Dubrovačka - Bolnice - Pazdigrad - Duilovo - Žnjan</string>
-    <string name="bus142">Pazdigrad - Poljička - Bolnice - Dubrovačka - Kopilica - Brda</string>
+    <string name="bus142">Žnjan - Duilovo - Poljička - Bolnice - Dubrovačka - Kopilica - Brda</string>
     <string name="bus15">Duilovo - Žnjan - Trajektna luka - Duilovo</string>
     <string name="bus171">Spinut - Lora - Kampus - Trstenik</string>
     <string name="bus172">Trstenik - Kampus - Lora - Spinut</string>
@@ -381,11 +381,11 @@
     <string name="bus521">Trogir - Vrsine - Marina - Vinovac</string>
     <string name="bus522">Vinovac - Blizina - Marina - Dograde - Vrsine - Trogir</string>
 
-    <!-- Trogir -->
-    <string name="buss1">Maslinica</string>
-    <string name="buss2">Rogač - Grohote - Srednje Selo</string>
-    <string name="buss3">Stomorska - Gornje Selo</string>
-    <string name="buss4">Rogač - Grohote - Nečujam</string>
+    <!-- Solta -->
+    <string name="buss1">Stomorska - Gornje Selo - Nečujam - Grohote - Rogač</string>
+    <string name="buss2">Rogač - Grohote - Nečujam - Gornje Selo - Stomorska</string>
+    <string name="buss3">Maslinica - Donje Selo - Srednje Selo - Grohote - Rogač</string>
+    <string name="buss4">Rogač - Grohote - Srednje Selo - Donje Selo - Maslinica</string>
 
 
     <!-- Ostalo -->

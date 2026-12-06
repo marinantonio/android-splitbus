@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2013 - 2025 Antonio Marin
+ * Copyright (c) 2013 - 2026 Antonio Marin
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -38,12 +38,12 @@ val CITY_BUS_LINES = listOf(
     BusLine(id = 8, title = R.string.bus9, number = "9", websiteTitle = "9 RAVNE"),
     BusLine(id = 9, title = R.string.bus111, number = "11", websiteTitle = "11 SPINUT"),
     BusLine(id = 10, title = R.string.bus112, number = "11", websiteTitle = "11 RAVNE"),
-    BusLine(id = 11, title = R.string.bus121, number = "12", websiteTitle = "12 SV. FRANE"),
+    BusLine(id = 11, title = R.string.bus121, number = "12", websiteTitle = "12 SV"),
     BusLine(id = 12, title = R.string.bus122, number = "12", websiteTitle = "12 BENE"),
     BusLine(id = 13, title = R.string.bus131, number = "13", websiteTitle = "13 SPINUT"),
     BusLine(id = 14, title = R.string.bus132, number = "13", websiteTitle = "13 DUILOVO"),
     BusLine(id = 15, title = R.string.bus141, number = "14", websiteTitle = "14 BRDA"),
-    BusLine(id = 16, title = R.string.bus142, number = "14", websiteTitle = "14 PAZDIGRAD"),
+    BusLine(id = 16, title = R.string.bus142, number = "14", websiteTitle = "14 ŽNJAN"),
     BusLine(id = 17, title = R.string.bus15, number = "15", websiteTitle = "15 DUILOVO"),
     BusLine(id = 18, title = R.string.bus171, number = "17", websiteTitle = "17 SPINUT"),
     BusLine(id = 19, title = R.string.bus172, number = "17", websiteTitle = "17 TRSTENIK"),
@@ -97,7 +97,7 @@ val URBAN_AREA_BUS_LINES = listOf(
     BusLine(id = 133, title = R.string.bus392, number = "39", websiteTitle = "39 RUDINE"),
     BusLine(id = 134, title = R.string.bus39A1, number = "39A", websiteTitle = "39A KAŠTEL"),
     BusLine(id = 135, title = R.string.bus39A2, number = "39A", websiteTitle = "39A ŽELJEZNIČKA"),
-    BusLine(id = 136, title = R.string.trostdirekt, number = "", websiteTitle = "TROGIR")
+    BusLine(id = 136, title = R.string.trostdirekt, number = "", websiteTitle = "TROGIR - SPLIT")
 )
 
 val SUBURBAN_AREA_BUS_LINES = listOf(
@@ -130,10 +130,43 @@ val SUBURBAN_AREA_BUS_LINES = listOf(
     BusLine(id = 526, title = R.string.bus932, number = "93", websiteTitle = "93 ŠERIĆI")
 )
 
+val TROGIR_BUS_LINES = listOf(
+    BusLine(id = 600, title = R.string.bus411, number = "41", websiteTitle = "41 TROGIR"),
+    BusLine(id = 601, title = R.string.bus412, number = "41", websiteTitle = "41 PLANO"),
+    BusLine(id = 602, title = R.string.bus421, number = "42", websiteTitle = "42 TROGIR"),
+    BusLine(id = 603, title = R.string.bus422, number = "42", websiteTitle = "42 SLATINE"),
+    BusLine(id = 604, title = R.string.bus441, number = "44", websiteTitle = "44 TROGIR"),
+    BusLine(id = 605, title = R.string.bus442, number = "44", websiteTitle = "44 OKRUG"),
+    BusLine(id = 606, title = R.string.bus451, number = "45", websiteTitle = "45 TROGIR"),
+    BusLine(id = 607, title = R.string.bus452, number = "45", websiteTitle = "45 SEGET"),
+    BusLine(id = 608, title = R.string.bus481, number = "48", websiteTitle = "48 TROGIR"),
+    BusLine(id = 609, title = R.string.bus482, number = "48", websiteTitle = "48 MARINA"),
+    BusLine(id = 610, title = R.string.bus491, number = "49", websiteTitle = "49 TROGIR"),
+    BusLine(id = 611, title = R.string.bus492, number = "49", websiteTitle = "49 VINIŠĆE"),
+    BusLine(id = 612, title = R.string.bus501, number = "50", websiteTitle = "50 TROGIR"),
+    BusLine(id = 613, title = R.string.bus502, number = "50", websiteTitle = "50 SEVID"),
+    BusLine(id = 614, title = R.string.bus511, number = "51", websiteTitle = "51 TROGIR"),
+    BusLine(id = 615, title = R.string.bus512, number = "51", websiteTitle = "51 LJUBITOVICA"),
+    BusLine(id = 616, title = R.string.bus521, number = "52", websiteTitle = "52 TROGIR"),
+    BusLine(id = 617, title = R.string.bus522, number = "52", websiteTitle = "52 VINOVAC")
+)
 
-val TROGIR_BUS_LINES = emptyList<BusLine>()
-
-val SOLTA_BUS_LINES = emptyList<BusLine>()
+val SOLTA_BUS_LINES = listOf(
+    BusLine(id = 700, title = R.string.buss1, number = "", websiteTitle = "STOMORSKA - GORNJE"),
+    BusLine(
+        id = 701,
+        title = R.string.buss2,
+        number = "",
+        websiteTitle = "ROGAČ - GROHOTE - NEČUJAM"
+    ),
+    BusLine(id = 702, title = R.string.buss3, number = "", websiteTitle = "MASLINICA - DONJE"),
+    BusLine(
+        id = 703,
+        title = R.string.buss4,
+        number = "",
+        websiteTitle = "ROGAČ - GROHOTE - SREDNJE"
+    )
+)
 
 val COMBINED_BUS_LINES =
     CITY_BUS_LINES + URBAN_AREA_BUS_LINES + SUBURBAN_AREA_BUS_LINES + TROGIR_BUS_LINES + SOLTA_BUS_LINES
