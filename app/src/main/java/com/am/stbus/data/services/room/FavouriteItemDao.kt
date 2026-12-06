@@ -28,11 +28,16 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import com.am.stbus.data.models.roomdb.FavouriteItem
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface FavouriteItemDao {
     @Query("SELECT * FROM favouriteitem")
     suspend fun getAll(): List<FavouriteItem>
+
+    // Redoslijed dodavanja; emitira ponovno pri svakom dodavanju/brisanju favorita
+    @Query("SELECT * FROM favouriteitem ORDER BY uid")
+    fun observeAll(): Flow<List<FavouriteItem>>
 
     @Insert
     suspend fun insert(favouriteItem: FavouriteItem)

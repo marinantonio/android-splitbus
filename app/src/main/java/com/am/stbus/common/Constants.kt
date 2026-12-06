@@ -26,7 +26,7 @@ package com.am.stbus.common
 
 object Constants {
 
-    const val DB_VERSION = 2
+    const val DB_VERSION = 3
 
     const val PROMET_URL = "https://www.promet-split.hr"
     const val PROMET_NOVOSTI_URL = "http://www.promet-split.hr/obavijesti"
@@ -45,6 +45,12 @@ object Constants {
     // Timetable string delimited
     const val EMA_DELIMITER = "emayz"
     const val DOWNLOADED_RECENTLY = 3L
+
+    // Popis stanica osvjezavamo jednom mjesecno
+    const val BUS_STOPS_REFRESH_DAYS = 30L
+
+    // Oblike ruta (GTFS) provjeravamo jednom mjesecno; skidaju se samo ako Promet objavi novi paket
+    const val ROUTE_SHAPES_REFRESH_DAYS = 30L
 
     // Podrzane gmaps linije
     val ACTIVE_GMAPS_IDS = listOf(

@@ -43,7 +43,7 @@ val CITY_BUS_LINES = listOf(
     BusLine(id = 13, title = R.string.bus131, number = "13", websiteTitle = "13 SPINUT"),
     BusLine(id = 14, title = R.string.bus132, number = "13", websiteTitle = "13 DUILOVO"),
     BusLine(id = 15, title = R.string.bus141, number = "14", websiteTitle = "14 BRDA"),
-    BusLine(id = 16, title = R.string.bus142, number = "14", websiteTitle = "14 ŽNJAN"),
+    BusLine(id = 16, title = R.string.bus142, number = "14", websiteTitle = "14 PAZDIGRAD"),
     BusLine(id = 17, title = R.string.bus15, number = "15", websiteTitle = "15 DUILOVO"),
     BusLine(id = 18, title = R.string.bus171, number = "17", websiteTitle = "17 SPINUT"),
     BusLine(id = 19, title = R.string.bus172, number = "17", websiteTitle = "17 TRSTENIK"),

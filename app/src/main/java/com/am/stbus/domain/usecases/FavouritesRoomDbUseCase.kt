@@ -26,12 +26,17 @@ package com.am.stbus.domain.usecases
 
 import com.am.stbus.data.models.roomdb.FavouriteItem
 import com.am.stbus.data.services.room.FavouriteItemDao
+import kotlinx.coroutines.flow.Flow
 
 class FavouritesRoomDbUseCase(
     private val favouriteItemDao: FavouriteItemDao
 ) {
     suspend fun getAllTimetable(): List<FavouriteItem> {
         return favouriteItemDao.getAll()
+    }
+
+    fun observeAll(): Flow<List<FavouriteItem>> {
+        return favouriteItemDao.observeAll()
     }
 
     suspend fun add(id: Int, type: Int) {

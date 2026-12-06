@@ -29,7 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.am.stbus.domain.usecases.GetBusStopArrivalsUseCase
+import com.am.stbus.domain.usecases.stops.GetBusStopArrivalsUseCase
 import kotlinx.coroutines.launch
 import org.threeten.bp.ZonedDateTime
 import timber.log.Timber

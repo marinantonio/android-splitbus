@@ -25,34 +25,81 @@
 package com.am.stbus.domain.usecases.gmaps
 
 import com.microsoft.signalr.HubConnection
+import com.microsoft.signalr.HubConnectionState
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
+/**
+ * Upravlja SignalR vezom za vozila uzivo. Koin single, kao i [HubConnection].
+ *
+ * - Handler za "ReceiveVehicleData" registrira se samo jednom (ranije se dodavao pri svakom start-u).
+ * - start/stop se izvrsavaju jedan po jedan, redom kojim su pozvani, na app scope-u,
+ *   pa ih ne prekida gasenje ViewModela i ne mogu se preklopiti (npr. stop pa odmah start).
+ * - Svaki korak uskladi stvarno stanje veze sa zeljenim ([shouldBeConnected]),
+ *   pa visestruki start/stop pozivi nisu problem.
+ */
 class GetLiveVehiclesFromHubConnection(
-    private val hubConnection: HubConnection
+    private val hubConnection: HubConnection,
+    private val appScope: CoroutineScope
 ) {
-    suspend fun start(onData: (VehicleData) -> Unit) {
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val serialDispatcher = Dispatchers.IO.limitedParallelism(1)
+
+    @Volatile
+    private var onData: ((VehicleData) -> Unit)? = null
+
+    // Tko je zadnji pozvao start(); stop() od nekog drugog (npr. stari ViewModel koji se
+    // gasi nakon sto se karta ponovno otvorila) se ignorira
+    @Volatile
+    private var owner: Any? = null
+
+    @Volatile
+    private var shouldBeConnected = false
+
+    init {
         hubConnection.on("ReceiveVehicleData", { vehicle ->
-            onData(vehicle)
+            onData?.invoke(vehicle)
         }, VehicleData::class.java)
 
-        withContext(Dispatchers.IO) {
-            try {
-                hubConnection.start().blockingAwait()
-            } catch (e: Exception) {
-                Timber.wtf("SignalR: Failed to start $e")
-            }
+        hubConnection.onClosed { error ->
+            Timber.d("SignalR: closed, error=$error")
         }
     }
 
-    suspend fun stop() {
-        withContext(Dispatchers.IO) {
+    @Synchronized
+    fun start(owner: Any, onData: (VehicleData) -> Unit) {
+        this.owner = owner
+        this.onData = onData
+        shouldBeConnected = true
+        syncConnection()
+    }
+
+    @Synchronized
+    fun stop(owner: Any) {
+        if (this.owner !== owner) return
+        this.owner = null
+        onData = null
+        shouldBeConnected = false
+        syncConnection()
+    }
+
+    private fun syncConnection() {
+        appScope.launch(serialDispatcher) {
+            val state = hubConnection.connectionState
             try {
-                hubConnection.stop().blockingAwait()
+                if (shouldBeConnected && state == HubConnectionState.DISCONNECTED) {
+                    hubConnection.start().blockingAwait()
+                    Timber.d("SignalR: started")
+                } else if (!shouldBeConnected && state != HubConnectionState.DISCONNECTED) {
+                    hubConnection.stop().blockingAwait()
+                    Timber.d("SignalR: stopped")
+                }
             } catch (e: Exception) {
-                Timber.wtf("SignalR: Failed to stop $e")
+                Timber.wtf("SignalR: sync failed (shouldBeConnected=$shouldBeConnected, state=$state) $e")
             }
         }
     }

@@ -45,6 +45,7 @@ import com.am.stbus.presentation.theme.SplitBusTheme
 @Composable
 fun InfoScreen(
     onGmapsClicked: () -> Unit,
+    onGmapsStopsClicked: () -> Unit,
     onPrometWebClicked: () -> Unit
 ) {
     AppBarScreen(
@@ -57,6 +58,13 @@ fun InfoScreen(
             showDivider = true
         ) {
             onGmapsClicked()
+        }
+        InfoScreenRowItem(
+            title = R.string.information_gmaps_stops_title,
+            description = R.string.information_gmaps_stops_desc,
+            showDivider = true
+        ) {
+            onGmapsStopsClicked()
         }
         InfoScreenRowItem(
             title = R.string.information_promet_web,
@@ -110,6 +118,7 @@ fun InfoScreenPreview() {
         ) {
             InfoScreen(
                 onGmapsClicked = {},
+                onGmapsStopsClicked = {},
                 onPrometWebClicked = {}
             )
         }

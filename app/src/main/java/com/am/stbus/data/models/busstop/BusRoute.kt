@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2013 - 2025 Antonio Marin
+ * Copyright (c) 2013 - 2026 Antonio Marin
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,29 +22,23 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.domain.usecases
+package com.am.stbus.data.models.busstop
 
-import com.am.stbus.data.models.BusStopArrival
-import com.am.stbus.domain.repositories.PrometApiRepository
-import timber.log.Timber
+data class GeoPoint(
+    val latitude: Double,
+    val longitude: Double
+)
 
-class GetBusStopArrivalsUseCase(
-    private val prometApiRepository: PrometApiRepository
-) {
-    suspend fun run(busStopId: Int): Result<List<BusStopArrival>> {
-        return try {
-            val response = prometApiRepository.getBusStopArrivals(busStopId)
-
-            Timber.d("Debugging - response $response")
-
-            if (response.isSuccessful) {
-                Result.success(response.body() ?: emptyList())
-            } else {
-                Result.failure(Exception("error"))
-            }
-        } catch (exp: Exception) {
-            Result.failure(Exception(exp))
-        }
-
-    }
-}
+/**
+ * Ruta linije za prikaz na karti.
+ * [stops] su sve stanice linije (oba smjera).
+ * [paths] su linije za crtanje, jedna po smjeru/varijanti: sluzbeni oblici iz GTFS-a koji
+ * prate cestu, ili (ako linije nema u GTFS-u ili nema interneta) jedna procijenjena linija
+ * kroz stanice (RoutePathBuilder, [estimated] = true).
+ */
+data class BusRoute(
+    val name: String,
+    val stops: List<BusStop>,
+    val paths: List<List<GeoPoint>>,
+    val estimated: Boolean
+)

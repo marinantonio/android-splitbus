@@ -48,7 +48,8 @@ val networkModule = module {
             .baseUrl(PROMET_API_URL)
             .client(get())
             .addConverterFactory(
-                Json.asConverterFactory(
+                // Use the Json instance provided by Koin (with ignoreUnknownKeys = true)
+                get<Json>().asConverterFactory(
                     "application/json; charset=UTF8".toMediaType()
                 )
             )

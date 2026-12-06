@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2013 - 2025 Antonio Marin
+ * Copyright (c) 2024 Antonio Marin
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -28,14 +28,26 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import com.am.stbus.common.Constants.DB_VERSION
+import com.am.stbus.data.models.roomdb.BusStopCached
+import com.am.stbus.data.models.roomdb.CacheInfo
 import com.am.stbus.data.models.roomdb.FavouriteItem
 import com.am.stbus.data.models.roomdb.TimetableDetailDataCached
+import com.am.stbus.data.services.room.BusStopCachedDao
 import com.am.stbus.data.services.room.FavouriteItemDao
 import com.am.stbus.data.services.room.TimetableDetailDataCachedDao
 
-@Database(entities = [FavouriteItem::class, TimetableDetailDataCached::class], version = DB_VERSION)
+@Database(
+    entities = [
+        FavouriteItem::class,
+        TimetableDetailDataCached::class,
+        BusStopCached::class,
+        CacheInfo::class
+    ],
+    version = DB_VERSION
+)
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun favouriteItemDao(): FavouriteItemDao
     abstract fun timetableDetailDataCachedDao(): TimetableDetailDataCachedDao
+    abstract fun busStopCachedDao(): BusStopCachedDao
 }

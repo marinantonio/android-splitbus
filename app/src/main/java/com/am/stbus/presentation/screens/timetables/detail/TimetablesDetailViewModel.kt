@@ -82,8 +82,7 @@ class TimetablesDetailViewModel(
                 fullScreenLoading = false
                 pullToRefreshLoading = false
             }.onFailure {
-                Timber.wtf("onFailure $websiteTitle $it")
-                Timber.wtf(it)
+                Timber.wtf(t = it, message = "onFailure $websiteTitle")
                 fullScreenLoading = false
                 pullToRefreshLoading = false
             }

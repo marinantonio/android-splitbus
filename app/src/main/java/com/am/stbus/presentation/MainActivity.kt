@@ -35,12 +35,13 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.am.stbus.R
 import com.am.stbus.data.models.BusLine
-import com.am.stbus.data.models.BusStop
+import com.am.stbus.data.models.busstop.BusStop
 import com.am.stbus.presentation.screens.home.HomeScreen
 import com.am.stbus.presentation.screens.info.InfoScreen
 import com.am.stbus.presentation.screens.info.maps.GmapsScreen
+import com.am.stbus.presentation.screens.info.maps.GmapsStopsScreen
 import com.am.stbus.presentation.screens.info.prometweb.PrometWebScreen
-import com.am.stbus.presentation.screens.stops.BusStopArrivalsListScreen
+import com.am.stbus.presentation.screens.stops.BusStopsScreen
 import com.am.stbus.presentation.screens.stops.detail.BusStopArrivalsDetailScreen
 import com.am.stbus.presentation.screens.timetables.TimetablesScreen
 import com.am.stbus.presentation.screens.timetables.detail.TimetablesDetailScreen
@@ -146,12 +147,14 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             entry<BusStopsScreenKey> {
-                                BusStopArrivalsListScreen {
+                                BusStopsScreen {
                                     backStack.add(BusStopArrivalsDetailScreenKey(it))
                                 }
                             }
                             entry<BusStopArrivalsDetailScreenKey> {
-                                val favourite = busStopFavourites.contains(it.busStop)
+                                val favourite = busStopFavourites.any { favourite ->
+                                    favourite.id == it.busStop.id
+                                }
                                 BusStopArrivalsDetailScreen(
                                     busStop = it.busStop,
                                     favourite = favourite,
@@ -161,6 +164,9 @@ class MainActivity : ComponentActivity() {
                                         } else {
                                             viewModel.addBusStopToFavourites(busStop)
                                         }
+                                    },
+                                    onMapClicked = { busStop ->
+                                        backStack.add(InfoGmapsStopsScreenKey(focusBusStop = busStop))
                                     },
                                     onBackClicked = {
                                         backStack.removeLastOrNull()
@@ -185,6 +191,9 @@ class MainActivity : ComponentActivity() {
                                             viewModel.addBusLineToFavourites(busLine)
                                         }
                                     },
+                                    onMapClicked = { busLine ->
+                                        backStack.add(InfoGmapsScreenKey(routeName = busLine.number))
+                                    },
                                     onBackClicked = {
                                         backStack.removeLastOrNull()
                                     }
@@ -193,7 +202,10 @@ class MainActivity : ComponentActivity() {
                             entry<InfoScreenKey> {
                                 InfoScreen(
                                     onGmapsClicked = {
-                                        backStack.add(InfoGmapsScreenKey)
+                                        backStack.add(InfoGmapsScreenKey())
+                                    },
+                                    onGmapsStopsClicked = {
+                                        backStack.add(InfoGmapsStopsScreenKey())
                                     },
                                     onPrometWebClicked = {
                                         backStack.add(InfoPrometWebScreenKey)
@@ -201,9 +213,20 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             entry<InfoGmapsScreenKey> {
-                                GmapsScreen {
-                                    backStack.removeLastOrNull()
-                                }
+                                GmapsScreen(
+                                    initialRouteName = it.routeName,
+                                    onBackClicked = {
+                                        backStack.removeLastOrNull()
+                                    }
+                                )
+                            }
+                            entry<InfoGmapsStopsScreenKey> {
+                                GmapsStopsScreen(
+                                    focusBusStop = it.focusBusStop,
+                                    onBackClicked = {
+                                        backStack.removeLastOrNull()
+                                    }
+                                )
                             }
                             entry<InfoPrometWebScreenKey> {
                                 PrometWebScreen {
@@ -266,8 +289,13 @@ data object TimetablesListScreenKey : NavKey
 @Serializable
 data object InfoScreenKey : NavKey
 
+// routeName: linija koja se odmah prikaze (s detalja linije); null = otvoreno iz Informacija
 @Serializable
-data object InfoGmapsScreenKey : NavKey
+data class InfoGmapsScreenKey(val routeName: String? = null) : NavKey
+
+// focusBusStop: stanica na kojoj se karta otvori s popupom (s detalja stanice); null = iz Informacija
+@Serializable
+data class InfoGmapsStopsScreenKey(val focusBusStop: BusStop? = null) : NavKey
 
 @Serializable
 data object InfoPrometWebScreenKey : NavKey

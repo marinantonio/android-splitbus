@@ -60,6 +60,10 @@
 
     <string name="timetables_menu_add_to_favourites">Add to favourites</string>
     <string name="timetables_menu_remove_from_favourites">Remove from favourites</string>
+    <string name="detail_fab_show_on_map">Show on map</string>
+    <string name="detail_fab_menu">Options</string>
+    <string name="detail_fab_menu_expanded">Expanded</string>
+    <string name="detail_fab_menu_collapsed">Collapsed</string>
     <string name="timetables_menu_gmaps">Show route on map</string>
 
 
@@ -80,8 +84,10 @@
     <string name="information_tourist_title">Tourist corner</string>
     <string name="information_tourist_desc">First time in Split, having issues finding your way? No worries, check this section for quick city guide</string>
     <string name="information_news_maps_category">Various maps</string>
-    <string name="information_gmaps_title">Interactive map</string>
-    <string name="information_gmaps_desc">Displays all bus routes and stops on the interactive Google Maps map inside the app</string>
+    <string name="information_gmaps_title">Interactive map - Live buses</string>
+    <string name="information_gmaps_desc">Shows buses on the map in real time. Tap a bus to see its route</string>
+    <string name="information_gmaps_stops_title">Interactive map - Stops</string>
+    <string name="information_gmaps_stops_desc">Shows all bus stops on the map. Tap a stop to see which lines pass through it and show their routes</string>
     <string name="information_urban_map_title">Urban area</string>
     <string name="information_urban_map_desc">All parts of the city are connected by a dense network of bus lines</string>
     <string name="information_suburban_map_title">Suburban area</string>
@@ -103,6 +109,11 @@
     <string name="information_gmaps_not_ready">Interactive map is coming back in following updates!</string>
     <string name="information_gmaps_route_selector_popup_title">Select direction</string>
     <string name="information_gmaps_route_selector_popup_close">Close</string>
+    <string name="gmaps_line_chip">Line %1$s</string>
+    <string name="gmaps_hide_route">Hide route</string>
+    <string name="gmaps_route_not_available">Route for line %1$s is not available</string>
+    <string name="gmaps_stop_no_lines">No lines</string>
+    <string name="gmaps_zoom_in_for_stops">Zoom in to see bus stops</string>
     <string name="gmaps_route_11">1 - Starine &#8212;> HNK</string>
     <string name="gmaps_route_12">1 - HNK &#8212;> Starine</string>
     <string name="gmaps_route_31">3 - Brnik &#8212;> Brda &#8212;> Brnik</string>
@@ -261,7 +272,7 @@
     <string name="bus131">Spinut - Žnjan - Duilovo</string>
     <string name="bus132">Duilovo - Žnjan - Spinut</string>
     <string name="bus141">Brda - Kopilica - Dubrovačka - Hospitals - Pazdigrad - Duilovo - Žnjan</string>
-    <string name="bus142">Žnjan - Duilovo - Poljička - Hospitals - Kopilica - Brda</string>
+    <string name="bus142">Pazdigrad - Poljička - Hospitals - Dubrovačka - Kopilica - Brda</string>
     <string name="bus15">Duilovo - Žnjan - Ferry Port - Duilovo</string>
     <string name="bus171">Spinut - Lora - Kampus - Trstenik</string>
     <string name="bus172">Trstenik - Kampus - Lora - Spinut</string>

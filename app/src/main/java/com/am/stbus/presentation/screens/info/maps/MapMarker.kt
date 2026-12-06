@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -43,20 +44,51 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.am.stbus.presentation.theme.SplitBusTheme
-import com.google.maps.android.compose.MarkerComposable
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.maps.android.compose.GoogleMapComposable
+import com.google.maps.android.compose.MapsComposeExperimentalApi
+import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
+import com.google.maps.android.compose.rememberComposeBitmapDescriptor
+
+/**
+ * Ikone autobusa po broju linije. MarkerComposable bi za svaki autobus (~100) posebno iscrtao
+ * ComposeView u bitmapu; ovako se svaka linija iscrta jednom i svi njeni autobusi dijele ikonu.
+ * Mora se pozvati unutar GoogleMap {} sadrzaja.
+ */
+@OptIn(MapsComposeExperimentalApi::class)
+@Composable
+fun rememberBusIcons(busLines: Set<String>): Map<String, BitmapDescriptor> {
+    val icons = HashMap<String, BitmapDescriptor>(busLines.size)
+    busLines.forEach { busLine ->
+        key(busLine) {
+            icons[busLine] = rememberComposeBitmapDescriptor(busLine) {
+                BusMarkerContent(busNumber = busLine)
+            }
+        }
+    }
+    return icons
+}
 
 @Composable
+@GoogleMapComposable
 fun BusMarker(
     state: MarkerState,
-    busNumber: String
+    icon: BitmapDescriptor?,
+    onClick: () -> Unit = {}
 ) {
-    MarkerComposable(
+    Marker(
         state = state,
-        anchor = Offset(0.5f, 1f)
-    ) {
-        BusMarkerContent(busNumber = busNumber)
-    }
+        icon = icon,
+        anchor = Offset(0.5f, 1f),
+        // Autobusi iznad tockica stanica
+        zIndex = 2f,
+        onClick = {
+            onClick()
+            // true = bez info prozora i bez pomicanja kamere na oznaku
+            true
+        }
+    )
 }
 
 @Composable

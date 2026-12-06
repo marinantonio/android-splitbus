@@ -24,9 +24,7 @@
 
 package com.am.stbus.data.services.static
 
-import com.am.stbus.R
-import com.am.stbus.data.models.BusStop
-
+/*
 val BUS_ARRIVALS_STOPS = listOf(
     BusStop(
         id = 675258,
@@ -60,4 +58,4 @@ val BUS_ARRIVALS_STOPS = listOf(
 
 fun findBusStopArrivalPerId(id: Int): BusStop? {
     return BUS_ARRIVALS_STOPS.firstOrNull { it.id == id }
-}
+}*/

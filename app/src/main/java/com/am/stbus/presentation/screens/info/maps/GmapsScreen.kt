@@ -24,20 +24,14 @@
 
 package com.am.stbus.presentation.screens.info.maps
 
-import android.Manifest
-import android.content.pm.PackageManager
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
+import android.widget.Toast
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -50,28 +44,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.am.stbus.R
 import com.am.stbus.presentation.screens.common.AppBarScreen
+import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
+import com.google.maps.android.compose.GoogleMapComposable
 import com.google.maps.android.compose.MapProperties
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberUpdatedMarkerState
 import org.koin.androidx.compose.koinViewModel
-import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun GmapsScreen(
     viewModel: GmapsScreenViewModel = koinViewModel(),
+    // Linija odabrana na detalju linije (npr. "9"); null = karta otvorena iz Informacija
+    initialRouteName: String? = null,
     onBackClicked: () -> Unit
 ) {
 
@@ -79,72 +76,83 @@ fun GmapsScreen(
 
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Helper to check if any location permission is granted
-    fun hasAnyLocationPermission() = ContextCompat.checkSelfPermission(
-        context, Manifest.permission.ACCESS_FINE_LOCATION
-    ) == PackageManager.PERMISSION_GRANTED || ContextCompat.checkSelfPermission(
-        context, Manifest.permission.ACCESS_COARSE_LOCATION
-    ) == PackageManager.PERMISSION_GRANTED
+    val locationPermission = rememberLocationPermissionState()
 
-    var hasLocationPermission by remember { mutableStateOf(hasAnyLocationPermission()) }
-
-    val launcher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestMultiplePermissions(),
-        onResult = { permissions ->
-            hasLocationPermission = permissions.values.any { it }
-            Timber.d("GmapsScreen: Permission result: $hasLocationPermission")
-        }
-    )
-
-    // Sync permission state when returning to the app (e.g., from settings)
+    // ON_RESUME: (re)connect the hub. ON_PAUSE: disconnect the hub. The observer also gets
+    // ON_RESUME right away when added, so this is what starts the hub when the screen first opens.
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                val current = hasAnyLocationPermission()
-                if (current != hasLocationPermission) {
-                    hasLocationPermission = current
-                }
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> viewModel.onResume()
+
+                Lifecycle.Event.ON_PAUSE -> viewModel.onPause()
+
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            // Leaving the screen (back or another tab) also disconnects
+            viewModel.onPause()
+        }
     }
 
-    // Auto-request if missing
-    LaunchedEffect(Unit) {
-        if (!hasLocationPermission) {
-            launcher.launch(
-                arrayOf(
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION
-                )
-            )
+    val routeError = viewModel.routeError
+    LaunchedEffect(routeError) {
+        if (routeError != null) {
+            Toast.makeText(
+                context,
+                context.getString(R.string.gmaps_route_not_available, routeError),
+                Toast.LENGTH_SHORT
+            ).show()
+            viewModel.onRouteErrorShown()
         }
     }
 
     val pullToRefreshLoading = viewModel.vehiclesLoading
 
-    DisposableEffect(Unit) {
-        onDispose {
-            viewModel.stopReceivingData()
+    val selectedLine = viewModel.selectedLine
+
+    val selectedRoute = viewModel.selectedRoute
+
+    val cameraPositionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(SPLIT_CENTER, 12f)
+    }
+
+    LaunchedEffect(initialRouteName) {
+        initialRouteName?.let(viewModel::showInitialRoute)
+    }
+
+    // newLatLngBounds radi tek kad karta ima velicinu, zato cekamo onMapLoaded
+    var mapLoaded by remember { mutableStateOf(false) }
+    val routeToFocus = viewModel.routeToFocus
+    val routePaddingPx = with(LocalDensity.current) { ROUTE_FOCUS_PADDING.roundToPx() }
+
+    LaunchedEffect(routeToFocus, mapLoaded) {
+        val route = routeToFocus ?: return@LaunchedEffect
+        if (!mapLoaded) return@LaunchedEffect
+        try {
+            route.latLngBounds()?.let { bounds ->
+                cameraPositionState.animate(
+                    CameraUpdateFactory.newLatLngBounds(
+                        bounds,
+                        routePaddingPx
+                    ), 600
+                )
+            }
+        } finally {
+            // I kad korisnik prekine animaciju, ne skaci opet na rutu
+            viewModel.onRouteFocused()
         }
     }
 
-    val vehicles = viewModel.vehicleData
-
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(
-            LatLng(43.50891, 16.43915),
-            12f
-        )
+    val uiSettings = remember(locationPermission.granted) {
+        MapUiSettings(myLocationButtonEnabled = locationPermission.granted)
     }
 
-    val uiSettings = remember(hasLocationPermission) {
-        MapUiSettings(myLocationButtonEnabled = hasLocationPermission)
-    }
-
-    val properties = remember(hasLocationPermission) {
-        MapProperties(isMyLocationEnabled = hasLocationPermission)
+    val properties = remember(locationPermission.granted) {
+        MapProperties(isMyLocationEnabled = locationPermission.granted)
     }
 
     AppBarScreen(
@@ -152,22 +160,7 @@ fun GmapsScreen(
         titleColour = MaterialTheme.colorScheme.onBackground,
         onBackClicked = onBackClicked,
         actions = {
-            if (!hasLocationPermission) {
-                IconButton(onClick = {
-                    launcher.launch(
-                        arrayOf(
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        )
-                    )
-                }) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = "Enable Location",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
+            LocationPermissionAction(locationPermission)
         }
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -175,36 +168,75 @@ fun GmapsScreen(
                 modifier = Modifier.fillMaxSize(),
                 cameraPositionState = cameraPositionState,
                 uiSettings = uiSettings,
-                properties = properties
+                properties = properties,
+                onMapLoaded = { mapLoaded = true }
+                // Dodir na kartu ne sakriva rutu; za to sluzi X na oznaci linije
             ) {
-                vehicles.forEach { vehicle ->
-                    key(vehicle.id) {
-                        val markerState = rememberUpdatedMarkerState(
-                            position = LatLng(vehicle.latitude, vehicle.longitude)
-                        )
-
-                        BusMarker(
-                            state = markerState,
-                            busNumber = vehicle.busLine
-                        )
+                if (selectedRoute != null) {
+                    key(selectedRoute.name) {
+                        BusRouteLine(route = selectedRoute)
+                        BusRouteStops(route = selectedRoute)
                     }
                 }
+
+                LiveBusMarkers(viewModel = viewModel)
             }
 
-            if (pullToRefreshLoading) {
-                ContainedLoadingIndicator(
-                    modifier =
-                        Modifier
-                            .padding(top = 16.dp)
-                            .requiredSize(
-                                width = 48.dp,
-                                height = 48.dp,
-                            )
-                            .align(Alignment.TopCenter),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                    indicatorColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
+            Column(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 16.dp, start = 16.dp, end = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                if (pullToRefreshLoading) {
+                    ContainedLoadingIndicator(
+                        modifier = Modifier.requiredSize(
+                            width = 48.dp,
+                            height = 48.dp,
+                        ),
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        indicatorColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+
+                // Oznaka se vidi odmah (i ako ruta nije dostupna), da X uvijek vrati sve autobuse
+                if (selectedLine != null) {
+                    SelectedRoutesChips(
+                        routeNames = listOf(selectedLine),
+                        onRemoveRoute = { viewModel.clearSelectedRoute() }
+                    )
+                }
             }
         }
     }
 }
+
+/**
+ * Autobusi na karti. Zaseban composable jer se vozila mijenjaju vise puta u sekundi:
+ * citaju se samo ovdje, pa se na svaki pomak rekomponira samo ovo, ne cijela karta i ruta.
+ */
+@Composable
+@GoogleMapComposable
+private fun LiveBusMarkers(viewModel: GmapsScreenViewModel) {
+    val vehicles = viewModel.vehicleData.values
+
+    // Ikone za sve linije na karti (ne samo prikazane), da skidanje filtera ne crta ikone ponovno
+    val busIcons = rememberBusIcons(vehicles.mapTo(HashSet()) { it.busLine })
+
+    vehicles.forEach { vehicle ->
+        // Uz odabranu liniju samo njeni autobusi
+        if (!viewModel.isVisible(vehicle)) return@forEach
+        key(vehicle.id) {
+            BusMarker(
+                state = rememberUpdatedMarkerState(
+                    position = LatLng(vehicle.latitude, vehicle.longitude)
+                ),
+                icon = busIcons[vehicle.busLine],
+                onClick = { viewModel.onBusClicked(vehicle.busLine) }
+            )
+        }
+    }
+}
+
+// Razmak rute od ruba karte kad kamera skoci na nju (oznaka linije je gore)
+private val ROUTE_FOCUS_PADDING = 64.dp

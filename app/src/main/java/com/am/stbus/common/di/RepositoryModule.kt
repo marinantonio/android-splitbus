@@ -24,8 +24,11 @@
 
 package com.am.stbus.common.di
 
+import com.am.stbus.domain.repositories.BusStopsRepository
 import com.am.stbus.domain.repositories.PrometApiRepository
+import com.am.stbus.domain.repositories.RouteShapesRepository
 import com.am.stbus.domain.repositories.TimetablesRepository
+import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 
 val repositoryModule = module {
@@ -39,6 +42,23 @@ val repositoryModule = module {
     single {
         TimetablesRepository(
             timetableDetailDataCachedDao = get()
+        )
+    }
+
+    single {
+        BusStopsRepository(
+            busStopCachedDao = get(),
+            prometApiRepository = get()
+        )
+    }
+
+    single {
+        RouteShapesRepository(
+            prometApiRepository = get(),
+            filesDir = androidContext().filesDir,
+            cacheDir = androidContext().cacheDir,
+            json = get(),
+            appScope = get()
         )
     }
 

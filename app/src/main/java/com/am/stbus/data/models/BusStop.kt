@@ -27,7 +27,7 @@ package com.am.stbus.data.models
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class BusStop(
+data class BusStop1(
     val id: Int,
     val title: Int,
 )

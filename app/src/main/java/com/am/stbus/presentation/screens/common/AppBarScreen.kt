@@ -50,6 +50,9 @@ fun AppBarScreen(
     modifier: Modifier = Modifier,
     title: String,
     titleColour: Color,
+    // Optional custom title content (e.g. a search TextField). If provided, this will be used
+    // instead of the plain title text.
+    titleContent: (@Composable () -> Unit)? = null,
     onBackClicked: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable ColumnScope.() -> Unit = {}
@@ -63,13 +66,17 @@ fun AppBarScreen(
     ) {
         TopAppBar(
             title = {
-                Text(
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = AppTypography.titleLarge,
-                    color = titleColour,
-                    text = title
-                )
+                if (titleContent != null) {
+                    titleContent()
+                } else {
+                    Text(
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        style = AppTypography.titleLarge,
+                        color = titleColour,
+                        text = title
+                    )
+                }
             },
             colors = TopAppBarDefaults.topAppBarColors().copy(containerColor = backgroundColour),
             actions = actions,

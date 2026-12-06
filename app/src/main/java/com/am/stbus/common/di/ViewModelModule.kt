@@ -27,6 +27,8 @@ package com.am.stbus.common.di
 import com.am.stbus.presentation.MainViewModel
 import com.am.stbus.presentation.screens.info.InfoScreenViewModel
 import com.am.stbus.presentation.screens.info.maps.GmapsScreenViewModel
+import com.am.stbus.presentation.screens.info.maps.GmapsStopsViewModel
+import com.am.stbus.presentation.screens.stops.BusStopsViewModel
 import com.am.stbus.presentation.screens.stops.detail.BusStopArrivalsDetailViewModel
 import com.am.stbus.presentation.screens.timetables.detail.TimetablesDetailViewModel
 import org.koin.core.module.dsl.viewModel
@@ -36,7 +38,16 @@ val viewModelModule = module {
 
     viewModel {
         MainViewModel(
-            favouritesRoomDbUseCase = get()
+            favouritesRoomDbUseCase = get(),
+            observeFavouriteBusStopsUseCase = get(),
+            refreshBusStopsUseCase = get()
+        )
+    }
+
+    viewModel {
+        BusStopsViewModel(
+            getBusStopsUseCase = get(),
+            refreshBusStopsUseCase = get()
         )
     }
 
@@ -56,7 +67,18 @@ val viewModelModule = module {
     viewModel {
         GmapsScreenViewModel(
             getLiveVehiclesUseCase = get(),
-            getLiveVehiclesFromHubConnection = get()
+            getLiveVehiclesFromHubConnection = get(),
+            getBusRouteUseCase = get(),
+            refreshRouteShapesUseCase = get()
+        )
+    }
+
+    viewModel {
+        GmapsStopsViewModel(
+            getBusStopsUseCase = get(),
+            refreshBusStopsUseCase = get(),
+            getBusRouteUseCase = get(),
+            refreshRouteShapesUseCase = get()
         )
     }
 
