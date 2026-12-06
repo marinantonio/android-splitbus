@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2013 - 2025 Antonio Marin
+ * Copyright (c) 2013 - 2026 Antonio Marin
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -24,73 +24,71 @@
 
 package com.am.stbus.presentation
 
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.am.stbus.data.models.BusLine
-import com.am.stbus.data.models.BusStop
-import com.am.stbus.data.services.static.findBusLinePerId
-import com.am.stbus.data.services.static.findBusStopArrivalPerId
-import com.am.stbus.domain.usecases.FavouritesRoomDbUseCase
+import com.am.stbus.data.models.busstop.BusStop
+import com.am.stbus.domain.usecases.favourites.AddFavouriteUseCase
+import com.am.stbus.domain.usecases.favourites.ObserveFavouriteBusLinesUseCase
+import com.am.stbus.domain.usecases.favourites.ObserveFavouriteBusStopsUseCase
+import com.am.stbus.domain.usecases.favourites.RemoveFavouriteUseCase
 import kotlinx.coroutines.launch
 
 class MainViewModel(
-    private val favouritesRoomDbUseCase: FavouritesRoomDbUseCase
+    private val observeFavouriteBusStopsUseCase: ObserveFavouriteBusStopsUseCase,
+    private val observeFavouriteBusLinesUseCase: ObserveFavouriteBusLinesUseCase,
+    private val addFavouriteUseCase: AddFavouriteUseCase,
+    private val removeFavouriteUseCase: RemoveFavouriteUseCase
 ) : ViewModel() {
 
-    val busStopFavourites =
-        mutableStateListOf<BusStop>()
+    var busStopFavourites by mutableStateOf<List<BusStop>>(emptyList())
+        private set
 
-    val busLinesFavourites =
-        mutableStateListOf<BusLine>()
+    var busLinesFavourites by mutableStateOf<List<BusLine>>(emptyList())
+        private set
 
     init {
-        getAllFavourites()
+        startObservingFavourites()
     }
 
-    fun getAllFavourites() {
+    private fun startObservingFavourites() {
         viewModelScope.launch {
-            val favourites = favouritesRoomDbUseCase.getAllTimetable()
+            observeFavouriteBusStopsUseCase.run().collect {
+                busStopFavourites = it
+            }
+        }
 
-            val busStops =
-                favourites.filter { it.type == 0 }.mapNotNull { findBusStopArrivalPerId(it.id) }
-            val busLines = favourites.filter { it.type == 1 }.mapNotNull { findBusLinePerId(it.id) }
-
-            busStopFavourites.addAll(busStops)
-            busLinesFavourites.addAll(busLines)
+        viewModelScope.launch {
+            observeFavouriteBusLinesUseCase.run().collect {
+                busLinesFavourites = it
+            }
         }
     }
 
     fun addBusStopToFavourites(busStop: BusStop) {
         viewModelScope.launch {
-            favouritesRoomDbUseCase.add(busStop.id, 0)
+            addFavouriteUseCase.run(busStop)
         }
-
-        busStopFavourites.add(busStop)
     }
 
     fun removeBusStopFromFavourites(busStop: BusStop) {
         viewModelScope.launch {
-            favouritesRoomDbUseCase.remove(busStop.id, 0)
+            removeFavouriteUseCase.run(busStop)
         }
-
-        busStopFavourites.remove(busStop)
     }
 
     fun addBusLineToFavourites(busLine: BusLine) {
         viewModelScope.launch {
-            favouritesRoomDbUseCase.add(busLine.id, 1)
+            addFavouriteUseCase.run(busLine)
         }
-
-        busLinesFavourites.add(busLine)
     }
 
     fun removeBusLineFromFavourites(busLine: BusLine) {
         viewModelScope.launch {
-            favouritesRoomDbUseCase.remove(busLine.id, 1)
+            removeFavouriteUseCase.run(busLine)
         }
-
-        busLinesFavourites.remove(busLine)
     }
-
 }

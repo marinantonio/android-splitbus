@@ -29,7 +29,7 @@
     <string name="nav_favourites">Favoriti</string>
     <string name="nav_bus_stops">Stanice</string>
     <string name="nav_timetables">Vozni redovi</string>
-    <string name="nav_information">Informacije</string>
+    <string name="nav_more">Ostalo</string>
     <string name="nav_settings">Postavke</string>
 
     <!-- Favourites -->
@@ -58,6 +58,10 @@
 
     <string name="timetables_menu_add_to_favourites">Dodaj u favorite</string>
     <string name="timetables_menu_remove_from_favourites">Ukloni iz favorita</string>
+    <string name="detail_fab_show_on_map">Prikaži na karti</string>
+    <string name="detail_fab_menu">Opcije</string>
+    <string name="detail_fab_menu_expanded">Otvoreno</string>
+    <string name="detail_fab_menu_collapsed">Zatvoreno</string>
     <string name="timetables_menu_gmaps">Prikaži rutu na karti</string>
 
 
@@ -78,8 +82,10 @@
     <string name="information_tourist_title">Turistički kutak</string>
     <string name="information_tourist_desc">Ako te prvi put u Splitu pročitajte kratke smjenice za lakše snalaženje!</string>
     <string name="information_news_maps_category">Razne karte</string>
-    <string name="information_gmaps_title">Interaktivna karta</string>
-    <string name="information_gmaps_desc">Koristi Google karte za prikaz svih stanica i označava rute koje prolaze njima</string>
+    <string name="information_gmaps_title">Interaktivna karta - Autobusi uživo</string>
+    <string name="information_gmaps_desc">Prikazuje autobuse na karti u stvarnom vremenu. Dodirnite autobus za prikaz njegove rute</string>
+    <string name="information_gmaps_stops_title">Interaktivna karta - Stanice</string>
+    <string name="information_gmaps_stops_desc">Prikazuje sve stanice na karti. Dodirnite stanicu da vidite koje linije njome prolaze i prikažete njihove rute</string>
     <string name="information_urban_map_title">Karta gradskih linija</string>
     <string name="information_urban_map_desc">Svi dijelovi grada Splita povezani su gustom mrežom autobusnih linija</string>
     <string name="information_suburban_map_title">Karta prigradskih linija</string>
@@ -101,6 +107,11 @@
     <string name="information_gmaps_not_ready">Interaktivna karta dolazi u nadolazećim nadogradnjama!</string>
     <string name="information_gmaps_route_selector_popup_title">Odaberite smjer</string>
     <string name="information_gmaps_route_selector_popup_close">Zatvori</string>
+    <string name="gmaps_line_chip">Linija %1$s</string>
+    <string name="gmaps_hide_route">Sakrij rutu</string>
+    <string name="gmaps_route_not_available">Ruta za liniju %1$s nije dostupna</string>
+    <string name="gmaps_stop_no_lines">Nema linija</string>
+    <string name="gmaps_zoom_in_for_stops">Približite kartu za prikaz stanica</string>
     <string name="gmaps_route_11">1 - Starine &#8212;> HNK</string>
     <string name="gmaps_route_12">1 - HNK &#8212;> Starine</string>
     <string name="gmaps_route_31">3 - Brnik &#8212;> Brda &#8212;> Brnik</string>
@@ -160,7 +171,7 @@
 
 
     <!-- About -->
-    <string name="about_app_desc">Split Bus olakšava građanima i posjetiteljima Splita svakodnevno snalaženje u javnom prijevozu. Aplikacije je besplatna, bez reklama, te otvorenog koda.
+    <string name="about_app_desc">Split Bus olakšava građanima i posjetiteljima Splita svakodnevno snalaženje u javnom prijevozu. Aplikacija je besplatna, bez reklama, te otvorenog koda.
     \n\nSvi podatci u aplikaciji preuzimaju se s internet stranice prijevoznika Promet d.o.o., Split pa u nikakvom slučaju ne mogu biti odgovoran za njihovu dostupnost i točnost.</string>
     <string name="about_changelog">Promjene</string>
     <string name="about_github">GitHub</string>
@@ -168,7 +179,7 @@
     <string name="about_faq">ČPP</string>
     <string name="about_licenses">Licence</string>
     <string name="about_dev_name">Antonio Marin</string>
-    <string name="about_dev_desc">Aplikaciju napisao i održava Antonio Marin, a svi zainteresirani za sudjelovanje u razvoju nek provjere GitHub. Za ostala pitanja, prijave, ideje i sl. javite se koristeći Kontakt tipku!</string>
+    <string name="about_dev_desc">Aplikaciju je napisao i održava Antonio Marin. Za prijave grešaka, ideje i pitanja javite se e-mailom, a svi zainteresirani za sudjelovanje u razvoju neka provjere GitHub.</string>
     <string name="about_contact">Kontakt</string>
     <string name="about_linkedin">LinkedIn</string>
     <string name="about_website">Website</string>
@@ -178,7 +189,7 @@
     <string name="snippet_loading_title">Preuzimanje &#8230;</string>
     <string name="snippet_loading_desc">Skidaju se najnoviji podatci, molimo Vas za strpljenje!</string>
     <string name="snippet_error_symbol">;(</string>
-    <!--    <string name="snippet_error_title">Nema podataka!</string>-->
+    <string name="snippet_error_title">Nema podataka!</string>
     <string name="snippet_error_desc">Ovo se može dogoditi ako Promet Split napravi neočekivane promjene na svojoj internet stranici.</string>
     <string name="snippet_error_report">Prijava greške</string>
     <string name="snippet_error_promet">Promet Web</string>
@@ -264,7 +275,7 @@
     <string name="bus131">Spinut - Žnjan - Duilovo</string>
     <string name="bus132">Duilovo - Žnjan - Spinut</string>
     <string name="bus141">Brda - Kopilica - Dubrovačka - Bolnice - Pazdigrad - Duilovo - Žnjan</string>
-    <string name="bus142">Žnjan - Duilovo - Poljička - Bolnice - Kopilica - Brda</string>
+    <string name="bus142">Žnjan - Duilovo - Poljička - Bolnice - Dubrovačka - Kopilica - Brda</string>
     <string name="bus15">Duilovo - Žnjan - Trajektna luka - Duilovo</string>
     <string name="bus171">Spinut - Lora - Kampus - Trstenik</string>
     <string name="bus172">Trstenik - Kampus - Lora - Spinut</string>
@@ -370,10 +381,41 @@
     <string name="bus521">Trogir - Vrsine - Marina - Vinovac</string>
     <string name="bus522">Vinovac - Blizina - Marina - Dograde - Vrsine - Trogir</string>
 
-    <!-- Trogir -->
-    <string name="buss1">Maslinica</string>
-    <string name="buss2">Rogač - Grohote - Srednje Selo</string>
-    <string name="buss3">Stomorska - Gornje Selo</string>
-    <string name="buss4">Rogač - Grohote - Nečujam</string>
+    <!-- Solta -->
+    <string name="buss1">Stomorska - Gornje Selo - Nečujam - Grohote - Rogač</string>
+    <string name="buss2">Rogač - Grohote - Nečujam - Gornje Selo - Stomorska</string>
+    <string name="buss3">Maslinica - Donje Selo - Srednje Selo - Grohote - Rogač</string>
+    <string name="buss4">Rogač - Grohote - Srednje Selo - Donje Selo - Maslinica</string>
 
+
+    <!-- Ostalo -->
+    <string name="more_category_promet">Promet Split</string>
+    <string name="more_category_maps">Karte</string>
+    <string name="more_category_app">Postavke aplikacije</string>
+    <string name="more_promet_app_title">Promet Split aplikacija</string>
+    <string name="more_promet_app_desc">Kupujte karte i upravljajte svojim Promet Split računom u službenoj aplikaciji</string>
+    <string name="more_report_bug_title">Prijavi grešku</string>
+    <string name="more_report_bug_desc">Nešto ne radi? Pošaljite e-mail autoru aplikacije</string>
+    <string name="more_about_desc">Verzija, opis i izvorni kod aplikacije</string>
+    <string name="report_bug_email_subject">Split Bus - Prijava greške</string>
+    <string name="report_bug_email_body">Molimo opišite problem:</string>
+    <string name="error_no_app_for_link">Nije pronađena aplikacija za otvaranje ove poveznice</string>
+    <string name="error_no_email_app">Nije pronađena aplikacija za e-poštu. Možete pisati na %1$s</string>
+
+    <!-- Obavijesti -->
+    <string name="news_title">Obavijesti</string>
+    <string name="news_today">Danas</string>
+    <string name="news_yesterday">Jučer</string>
+    <string name="news_error_title">Obavijesti nije moguće učitati</string>
+    <string name="news_error_desc">Provjerite internetsku vezu ili otvorite Prometovu web stranicu.</string>
+    <string name="news_retry">Pokušaj ponovno</string>
+    <string name="news_open_in_browser">Otvori u pregledniku</string>
+    <string name="news_share">Podijeli</string>
+    <string name="news_attachments">Privici</string>
+
+    <!-- O aplikaciji -->
+    <string name="about_version">Verzija %1$s (%2$d)</string>
+    <string name="about_source_code">Izvorni kod na GitHubu</string>
+    <string name="about_dev_role">Autor aplikacije</string>
+    <string name="about_email">E-mail</string>
 </resources>

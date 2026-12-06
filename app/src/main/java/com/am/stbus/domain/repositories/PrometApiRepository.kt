@@ -26,18 +26,34 @@ package com.am.stbus.domain.repositories
 
 import com.am.stbus.data.models.BusStopArrival
 import com.am.stbus.data.models.LiveVehicle
+import com.am.stbus.data.models.busstop.BusStop
+import com.am.stbus.data.models.gtfs.GtfsLatest
 import com.am.stbus.data.services.ApiService
+import okhttp3.ResponseBody
 import retrofit2.Response
 
 class PrometApiRepository(
     private val apiService: ApiService
 ) : ApiService {
+
+    override suspend fun getAllBusStops(): Response<List<BusStop>> {
+        return apiService.getAllBusStops()
+    }
+
     override suspend fun getBusStopArrivals(busStopId: Int): Response<List<BusStopArrival>> {
         return apiService.getBusStopArrivals(busStopId = busStopId)
     }
 
     override suspend fun getLiveVehicles(): Response<List<LiveVehicle>> {
         return apiService.getLiveVehicles()
+    }
+
+    override suspend fun getLatestGtfs(): Response<GtfsLatest> {
+        return apiService.getLatestGtfs()
+    }
+
+    override suspend fun downloadGtfs(id: String): Response<ResponseBody> {
+        return apiService.downloadGtfs(id = id)
     }
 
 }

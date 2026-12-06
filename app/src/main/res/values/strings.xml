@@ -29,7 +29,7 @@
     <string name="nav_favourites">Favourites</string>
     <string name="nav_bus_stops">Bus stops</string>
     <string name="nav_timetables">Timetables</string>
-    <string name="nav_information">Information</string>
+    <string name="nav_more">More</string>
     <string name="nav_settings">Settings</string>
 
 
@@ -60,6 +60,10 @@
 
     <string name="timetables_menu_add_to_favourites">Add to favourites</string>
     <string name="timetables_menu_remove_from_favourites">Remove from favourites</string>
+    <string name="detail_fab_show_on_map">Show on map</string>
+    <string name="detail_fab_menu">Options</string>
+    <string name="detail_fab_menu_expanded">Expanded</string>
+    <string name="detail_fab_menu_collapsed">Collapsed</string>
     <string name="timetables_menu_gmaps">Show route on map</string>
 
 
@@ -80,8 +84,10 @@
     <string name="information_tourist_title">Tourist corner</string>
     <string name="information_tourist_desc">First time in Split, having issues finding your way? No worries, check this section for quick city guide</string>
     <string name="information_news_maps_category">Various maps</string>
-    <string name="information_gmaps_title">Interactive map</string>
-    <string name="information_gmaps_desc">Displays all bus routes and stops on the interactive Google Maps map inside the app</string>
+    <string name="information_gmaps_title">Interactive map - Live buses</string>
+    <string name="information_gmaps_desc">Shows buses on the map in real time. Tap a bus to see its route</string>
+    <string name="information_gmaps_stops_title">Interactive map - Stops</string>
+    <string name="information_gmaps_stops_desc">Shows all bus stops on the map. Tap a stop to see which lines pass through it and show their routes</string>
     <string name="information_urban_map_title">Urban area</string>
     <string name="information_urban_map_desc">All parts of the city are connected by a dense network of bus lines</string>
     <string name="information_suburban_map_title">Suburban area</string>
@@ -103,6 +109,11 @@
     <string name="information_gmaps_not_ready">Interactive map is coming back in following updates!</string>
     <string name="information_gmaps_route_selector_popup_title">Select direction</string>
     <string name="information_gmaps_route_selector_popup_close">Close</string>
+    <string name="gmaps_line_chip">Line %1$s</string>
+    <string name="gmaps_hide_route">Hide route</string>
+    <string name="gmaps_route_not_available">Route for line %1$s is not available</string>
+    <string name="gmaps_stop_no_lines">No lines</string>
+    <string name="gmaps_zoom_in_for_stops">Zoom in to see bus stops</string>
     <string name="gmaps_route_11">1 - Starine &#8212;> HNK</string>
     <string name="gmaps_route_12">1 - HNK &#8212;> Starine</string>
     <string name="gmaps_route_31">3 - Brnik &#8212;> Brda &#8212;> Brnik</string>
@@ -170,7 +181,7 @@
     <string name="about_faq">FAQ</string>
     <string name="about_licenses">Licenses</string>
     <string name="about_dev_name">Antonio Marin</string>
-    <string name="about_dev_desc">App written and maintained by Antonio Marin. For all bug reports, suggestions, etc. feel free to reach out using the contact form.</string>
+    <string name="about_dev_desc">App written and maintained by Antonio Marin. For bug reports, ideas or questions, feel free to get in touch by email. Anyone interested in contributing can find the code on GitHub.</string>
     <string name="about_contact">Contact</string>
     <string name="about_linkedin">LinkedIn</string>
     <string name="about_website">Website</string>
@@ -261,7 +272,7 @@
     <string name="bus131">Spinut - Žnjan - Duilovo</string>
     <string name="bus132">Duilovo - Žnjan - Spinut</string>
     <string name="bus141">Brda - Kopilica - Dubrovačka - Hospitals - Pazdigrad - Duilovo - Žnjan</string>
-    <string name="bus142">Žnjan - Duilovo - Poljička - Hospitals - Kopilica - Brda</string>
+    <string name="bus142">Žnjan - Duilovo - Poljička - Hospitals - Dubrovačka - Kopilica - Brda</string>
     <string name="bus15">Duilovo - Žnjan - Ferry Port - Duilovo</string>
     <string name="bus171">Spinut - Lora - Kampus - Trstenik</string>
     <string name="bus172">Trstenik - Kampus - Lora - Spinut</string>
@@ -367,11 +378,42 @@
     <string name="bus521">Trogir - Vrsine - Marina - Vinovac</string>
     <string name="bus522">Vinovac - Blizina - Marina - Dograde - Vrsine - Trogir</string>
 
-    <!-- Trogir -->
-    <string name="buss1">Maslinica</string>
-    <string name="buss2">Rogač - Grohote - Srednje Selo</string>
-    <string name="buss3">Stomorska - Gornje Selo</string>
-    <string name="buss4">Rogač - Grohote - Nečujam</string>
+    <!-- Solta -->
+    <string name="buss1">Stomorska - Gornje Selo - Nečujam - Grohote - Rogač</string>
+    <string name="buss2">Rogač - Grohote - Nečujam - Gornje Selo - Stomorska</string>
+    <string name="buss3">Maslinica - Donje Selo - Srednje Selo - Grohote - Rogač</string>
+    <string name="buss4">Rogač - Grohote - Srednje Selo - Donje Selo - Maslinica</string>
 
+
+    <!-- More -->
+    <string name="more_category_promet">Promet Split</string>
+    <string name="more_category_maps">Maps</string>
+    <string name="more_category_app">App settings</string>
+    <string name="more_promet_app_title">Promet Split App</string>
+    <string name="more_promet_app_desc">Buy tickets and manage your Promet Split account in the official app</string>
+    <string name="more_report_bug_title">Report a bug</string>
+    <string name="more_report_bug_desc">Something isn\'t working? Send an email to the developer</string>
+    <string name="more_about_desc">App version, description and source code</string>
+    <string name="report_bug_email_subject">Split Bus - Bug report</string>
+    <string name="report_bug_email_body">Please describe the problem:</string>
+    <string name="error_no_app_for_link">No app found to open this link</string>
+    <string name="error_no_email_app">No email app found. You can write to %1$s</string>
+
+    <!-- News -->
+    <string name="news_title">News</string>
+    <string name="news_today">Today</string>
+    <string name="news_yesterday">Yesterday</string>
+    <string name="news_error_title">Couldn\'t load news</string>
+    <string name="news_error_desc">Check your internet connection or open the Promet Split website.</string>
+    <string name="news_retry">Try again</string>
+    <string name="news_open_in_browser">Open in browser</string>
+    <string name="news_share">Share</string>
+    <string name="news_attachments">Attachments</string>
+
+    <!-- About -->
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_source_code">Source code on GitHub</string>
+    <string name="about_dev_role">Developer</string>
+    <string name="about_email">Email</string>
 </resources>
 

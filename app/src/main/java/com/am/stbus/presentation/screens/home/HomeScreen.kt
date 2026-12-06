@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.am.stbus.R
 import com.am.stbus.data.models.BusLine
-import com.am.stbus.data.models.BusStop
+import com.am.stbus.data.models.busstop.BusStop
 import com.am.stbus.presentation.screens.common.AppBarScreen
 import com.am.stbus.presentation.screens.stops.BusStopItemView
 import com.am.stbus.presentation.screens.timetables.BusLineItemView

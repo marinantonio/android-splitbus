@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DirectionsBus
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.rounded.DepartureBoard
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,12 +33,15 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.am.stbus.R
 import com.am.stbus.data.models.BusLine
-import com.am.stbus.data.models.BusStop
+import com.am.stbus.data.models.busstop.BusStop
 import com.am.stbus.presentation.screens.home.HomeScreen
-import com.am.stbus.presentation.screens.info.InfoScreen
-import com.am.stbus.presentation.screens.info.maps.GmapsScreen
-import com.am.stbus.presentation.screens.info.prometweb.PrometWebScreen
-import com.am.stbus.presentation.screens.stops.BusStopArrivalsListScreen
+import com.am.stbus.presentation.screens.more.MoreScreen
+import com.am.stbus.presentation.screens.more.about.AboutScreen
+import com.am.stbus.presentation.screens.more.maps.routes.GmapsRoutesScreen
+import com.am.stbus.presentation.screens.more.maps.stops.GmapsStopsScreen
+import com.am.stbus.presentation.screens.more.news.NewsListScreen
+import com.am.stbus.presentation.screens.more.news.detail.NewsDetailScreen
+import com.am.stbus.presentation.screens.stops.BusStopsScreen
 import com.am.stbus.presentation.screens.stops.detail.BusStopArrivalsDetailScreen
 import com.am.stbus.presentation.screens.timetables.TimetablesScreen
 import com.am.stbus.presentation.screens.timetables.detail.TimetablesDetailScreen
@@ -52,14 +53,12 @@ class MainActivity : ComponentActivity() {
 
     private val viewModel: MainViewModel by viewModel()
 
-    @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
 
             SplitBusTheme {
-
                 // Recommended: use rememberNavBackStack for persistent state
                 val backStack = rememberNavBackStack(HomeScreenKey)
 
@@ -146,12 +145,14 @@ class MainActivity : ComponentActivity() {
                                 )
                             }
                             entry<BusStopsScreenKey> {
-                                BusStopArrivalsListScreen {
+                                BusStopsScreen {
                                     backStack.add(BusStopArrivalsDetailScreenKey(it))
                                 }
                             }
                             entry<BusStopArrivalsDetailScreenKey> {
-                                val favourite = busStopFavourites.contains(it.busStop)
+                                val favourite = busStopFavourites.any { favourite ->
+                                    favourite.id == it.busStop.id
+                                }
                                 BusStopArrivalsDetailScreen(
                                     busStop = it.busStop,
                                     favourite = favourite,
@@ -161,6 +162,9 @@ class MainActivity : ComponentActivity() {
                                         } else {
                                             viewModel.addBusStopToFavourites(busStop)
                                         }
+                                    },
+                                    onMapClicked = { busStop ->
+                                        backStack.add(GmapsStopsScreenKey(focusBusStop = busStop))
                                     },
                                     onBackClicked = {
                                         backStack.removeLastOrNull()
@@ -185,30 +189,76 @@ class MainActivity : ComponentActivity() {
                                             viewModel.addBusLineToFavourites(busLine)
                                         }
                                     },
+                                    onMapClicked = { busLine ->
+                                        backStack.add(GmapsScreenKey(routeName = busLine.number))
+                                    },
                                     onBackClicked = {
                                         backStack.removeLastOrNull()
                                     }
                                 )
                             }
-                            entry<InfoScreenKey> {
-                                InfoScreen(
-                                    onGmapsClicked = {
-                                        backStack.add(InfoGmapsScreenKey)
+                            entry<MoreScreenKey> {
+                                MoreScreen(
+                                    onNewsClicked = {
+                                        backStack.add(NewsListScreenKey)
                                     },
-                                    onPrometWebClicked = {
-                                        backStack.add(InfoPrometWebScreenKey)
+                                    onGmapsClicked = {
+                                        backStack.add(GmapsScreenKey())
+                                    },
+                                    onGmapsStopsClicked = {
+                                        backStack.add(GmapsStopsScreenKey())
+                                    },
+                                    onAboutClicked = {
+                                        backStack.add(AboutScreenKey)
                                     }
                                 )
                             }
-                            entry<InfoGmapsScreenKey> {
-                                GmapsScreen {
+                            entry<NewsListScreenKey> {
+                                NewsListScreen(
+                                    onNewsClicked = { newsItem ->
+                                        backStack.add(
+                                            NewsDetailScreenKey(
+                                                url = newsItem.url,
+                                                title = newsItem.title,
+                                                date = newsItem.date
+                                            )
+                                        )
+                                    },
+                                    onBackClicked = {
+                                        backStack.removeLastOrNull()
+                                    }
+                                )
+                            }
+                            entry<NewsDetailScreenKey> {
+                                NewsDetailScreen(
+                                    url = it.url,
+                                    title = it.title,
+                                    date = it.date,
+                                    onBackClicked = {
+                                        backStack.removeLastOrNull()
+                                    }
+                                )
+                            }
+                            entry<AboutScreenKey> {
+                                AboutScreen {
                                     backStack.removeLastOrNull()
                                 }
                             }
-                            entry<InfoPrometWebScreenKey> {
-                                PrometWebScreen {
-                                    backStack.removeLastOrNull()
-                                }
+                            entry<GmapsScreenKey> {
+                                GmapsRoutesScreen(
+                                    initialRouteName = it.routeName,
+                                    onBackClicked = {
+                                        backStack.removeLastOrNull()
+                                    }
+                                )
+                            }
+                            entry<GmapsStopsScreenKey> {
+                                GmapsStopsScreen(
+                                    focusBusStop = it.focusBusStop,
+                                    onBackClicked = {
+                                        backStack.removeLastOrNull()
+                                    }
+                                )
                             }
 
                         }
@@ -244,14 +294,14 @@ private data object TimetablesList : BottomBarRoutes {
     override val title: Int = R.string.nav_timetables
 }
 
-private data object Info : BottomBarRoutes {
-    override val icon = Icons.Default.Info
-    override val navKey: NavKey = InfoScreenKey
-    override val title: Int = R.string.nav_information
+private data object More : BottomBarRoutes {
+    override val icon = Icons.Default.MoreHoriz
+    override val navKey: NavKey = MoreScreenKey
+    override val title: Int = R.string.nav_more
 }
 
 private val TOP_LEVEL_ROUTES: List<BottomBarRoutes> =
-    listOf(Home, BusStops, TimetablesList, Info)
+    listOf(Home, BusStops, TimetablesList, More)
 
 
 @Serializable
@@ -264,13 +314,25 @@ data object BusStopsScreenKey : NavKey
 data object TimetablesListScreenKey : NavKey
 
 @Serializable
-data object InfoScreenKey : NavKey
+data object MoreScreenKey : NavKey
+
+// routeName: linija koja se odmah prikaze (s detalja linije); null = otvoreno s kartice Ostalo
+@Serializable
+data class GmapsScreenKey(val routeName: String? = null) : NavKey
+
+// focusBusStop: stanica na kojoj se karta otvori s popupom (s detalja stanice); null = s kartice Ostalo
+@Serializable
+data class GmapsStopsScreenKey(val focusBusStop: BusStop? = null) : NavKey
 
 @Serializable
-data object InfoGmapsScreenKey : NavKey
+data object NewsListScreenKey : NavKey
+
+// title/date s popisa, da detalj ima naslov i datum s danom u tjednu
+@Serializable
+data class NewsDetailScreenKey(val url: String, val title: String, val date: String) : NavKey
 
 @Serializable
-data object InfoPrometWebScreenKey : NavKey
+data object AboutScreenKey : NavKey
 
 
 @Serializable

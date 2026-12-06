@@ -37,6 +37,11 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
+    <!-- Da getLaunchIntentForPackage vidi Promet Split aplikaciju (Android 11+) -->
+    <queries>
+        <package android:name="hr.prometsplit.mobile" />
+    </queries>
+
     <application
         android:name=".SplitBusApplication"
         android:allowBackup="true"

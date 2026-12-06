@@ -24,8 +24,6 @@
 
 package com.am.stbus.presentation.screens.common
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,9 +43,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import com.am.stbus.R
 import com.am.stbus.common.Constants.PROMET_URL
+import com.am.stbus.common.utils.openUrl
+import com.am.stbus.common.utils.reportBug
 import com.am.stbus.presentation.theme.SplitBusTheme
 
 @Composable
@@ -82,21 +81,7 @@ fun ErrorScreen(
         ) {
             OutlinedButton(
                 onClick = {
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(
-                                Intent.ACTION_SENDTO,
-                                Uri.fromParts("mailto", "antoniomarinnn@gmail.com", null)
-                            ).apply {
-                                putExtra(Intent.EXTRA_SUBJECT, "Split Bus")
-                                putExtra(
-                                    Intent.EXTRA_TEXT,
-                                    "Molimo opisite problem!(Please describe your issue!)" +
-                                            "\n Linija: $linija \n\n"
-                                )
-                            }, "Email"
-                        )
-                    )
+                    context.reportBug(details = "Linija: $linija")
                 }
             ) {
                 Text(stringResource(R.string.snippet_error_report))
@@ -104,7 +89,7 @@ fun ErrorScreen(
             Spacer(modifier = Modifier.width(12.dp))
             OutlinedButton(
                 onClick = {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, PROMET_URL.toUri()))
+                    context.openUrl(PROMET_URL)
                 }
             ) {
                 Text(stringResource(R.string.snippet_error_promet))

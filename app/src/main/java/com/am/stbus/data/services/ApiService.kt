@@ -26,11 +26,18 @@ package com.am.stbus.data.services
 
 import com.am.stbus.data.models.BusStopArrival
 import com.am.stbus.data.models.LiveVehicle
+import com.am.stbus.data.models.busstop.BusStop
+import com.am.stbus.data.models.gtfs.GtfsLatest
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Streaming
 
 interface ApiService {
+
+    @GET("stop")
+    suspend fun getAllBusStops(): Response<List<BusStop>>
 
     @GET("stop/{busStopId}/arrival-times")
     suspend fun getBusStopArrivals(
@@ -39,5 +46,16 @@ interface ApiService {
 
     @GET("live/vehicles")
     suspend fun getLiveVehicles(): Response<List<LiveVehicle>>
+
+    // Id trenutnog GTFS paketa (vozni red + oblici ruta)
+    @GET("gtfs/latest")
+    suspend fun getLatestGtfs(): Response<GtfsLatest>
+
+    // GTFS zip (~5 MB); @Streaming da se ne ucita cijeli u memoriju
+    @Streaming
+    @GET("gtfs/download/{id}")
+    suspend fun downloadGtfs(
+        @Path(value = "id") id: String
+    ): Response<ResponseBody>
 
 }

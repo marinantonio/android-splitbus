@@ -25,8 +25,12 @@
 package com.am.stbus.common.di
 
 import com.am.stbus.presentation.MainViewModel
-import com.am.stbus.presentation.screens.info.InfoScreenViewModel
-import com.am.stbus.presentation.screens.info.maps.GmapsScreenViewModel
+import com.am.stbus.presentation.screens.more.MoreScreenViewModel
+import com.am.stbus.presentation.screens.more.maps.routes.GmapsRoutesViewModel
+import com.am.stbus.presentation.screens.more.maps.stops.GmapsStopsViewModel
+import com.am.stbus.presentation.screens.more.news.NewsListViewModel
+import com.am.stbus.presentation.screens.more.news.detail.NewsDetailViewModel
+import com.am.stbus.presentation.screens.stops.BusStopsViewModel
 import com.am.stbus.presentation.screens.stops.detail.BusStopArrivalsDetailViewModel
 import com.am.stbus.presentation.screens.timetables.detail.TimetablesDetailViewModel
 import org.koin.core.module.dsl.viewModel
@@ -36,7 +40,17 @@ val viewModelModule = module {
 
     viewModel {
         MainViewModel(
-            favouritesRoomDbUseCase = get()
+            observeFavouriteBusStopsUseCase = get(),
+            observeFavouriteBusLinesUseCase = get(),
+            addFavouriteUseCase = get(),
+            removeFavouriteUseCase = get()
+        )
+    }
+
+    viewModel {
+        BusStopsViewModel(
+            getBusStopsUseCase = get(),
+            refreshBusStopsUseCase = get()
         )
     }
 
@@ -54,13 +68,39 @@ val viewModelModule = module {
     }
 
     viewModel {
-        GmapsScreenViewModel(
+        GmapsRoutesViewModel(
             getLiveVehiclesUseCase = get(),
-            getLiveVehiclesFromHubConnection = get()
+            getLiveVehiclesFromHubConnection = get(),
+            getBusRouteUseCase = get(),
+            refreshRouteShapesUseCase = get()
         )
     }
 
     viewModel {
-        InfoScreenViewModel()
+        GmapsStopsViewModel(
+            getBusStopsUseCase = get(),
+            refreshBusStopsUseCase = get(),
+            getBusRouteUseCase = get(),
+            refreshRouteShapesUseCase = get()
+        )
+    }
+
+    viewModel {
+        MoreScreenViewModel()
+    }
+
+    viewModel {
+        NewsListViewModel(
+            getLocalNewsListUseCase = get(),
+            getRemoteNewsListUseCase = get()
+        )
+    }
+
+    viewModel { (url: String) ->
+        NewsDetailViewModel(
+            url = url,
+            getLocalNewsDetailUseCase = get(),
+            getRemoteNewsDetailUseCase = get()
+        )
     }
 }

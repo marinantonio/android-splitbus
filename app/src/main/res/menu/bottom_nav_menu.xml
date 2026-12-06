@@ -39,7 +39,7 @@
     <item
         android:id="@+id/informationListFragment"
         android:icon="@drawable/ic_draw_informacije"
-        android:title="@string/nav_information"/>
+        android:title="@string/nav_more" />
 
     <item
         android:id="@+id/settingsFragment"

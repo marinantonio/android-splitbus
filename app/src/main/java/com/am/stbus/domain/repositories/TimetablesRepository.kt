@@ -24,12 +24,16 @@
 
 package com.am.stbus.domain.repositories
 
+import com.am.stbus.common.Constants.AREA_SOLTA_URL
+import com.am.stbus.common.Constants.AREA_TROGIR_URL
 import com.am.stbus.common.Constants.NETWORK_REQUEST_TIMEOUT
 import com.am.stbus.common.Constants.PROMET_ALL_LINES_URL
-import com.am.stbus.common.Constants.PROMET_ALL_LINE_ID_URL
+import com.am.stbus.common.Constants.PROMET_URL
 import com.am.stbus.data.models.roomdb.TimetableDetailDataCached
 import com.am.stbus.data.models.timetables.TimetableDetailData
 import com.am.stbus.data.services.room.TimetableDetailDataCachedDao
+import com.am.stbus.data.services.static.SOLTA_BUS_LINES
+import com.am.stbus.data.services.static.TROGIR_BUS_LINES
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.threeten.bp.ZonedDateTime
@@ -41,10 +45,17 @@ class TimetablesRepository(
         return timetableDetailDataCachedDao.getTimetableByWebsiteTitle(websiteTitle)
     }
 
+    // Trogir i Solta nisu na "sve-linije", nego samo na svojim stranicama
+    private fun linesUrlFor(websiteTitle: String): String = when {
+        TROGIR_BUS_LINES.any { it.websiteTitle == websiteTitle } -> AREA_TROGIR_URL
+        SOLTA_BUS_LINES.any { it.websiteTitle == websiteTitle } -> AREA_SOLTA_URL
+        else -> PROMET_ALL_LINES_URL
+    }
+
     suspend fun getRemoteTimetableDataForId(websiteTitle: String): TimetableDetailData {
 
         val timetablePath =
-            Jsoup.connect(PROMET_ALL_LINES_URL).timeout(NETWORK_REQUEST_TIMEOUT).get()
+            Jsoup.connect(linesUrlFor(websiteTitle)).timeout(NETWORK_REQUEST_TIMEOUT).get()
                 .select(
                     ".c-vozni-red__search-select option:contains("
                             + websiteTitle
@@ -52,10 +63,11 @@ class TimetablesRepository(
                 )
                 .attr("value")
 
-        val timetableId = timetablePath.split("/").lastOrNull()?.toIntOrNull()
+        timetablePath.split("/").lastOrNull()?.toIntOrNull()
             ?: throw Exception("Missing timetableId $websiteTitle")
 
-        val timetableDocument = Jsoup.connect(PROMET_ALL_LINE_ID_URL + timetableId)
+        // Putanja iz popisa, npr. /vozni-red/sve-linije/linijaid/61909 ili /vozni-red/trogir/linijaid/61587
+        val timetableDocument = Jsoup.connect(PROMET_URL + timetablePath)
             .timeout(NETWORK_REQUEST_TIMEOUT).get()
 
         val timetableData = generateTimetableDetailDataFromDocument(timetableDocument)

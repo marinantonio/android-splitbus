@@ -26,12 +26,14 @@ package com.am.stbus.presentation.screens.timetables.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
@@ -39,13 +41,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Favorite
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -65,6 +61,8 @@ import androidx.compose.ui.unit.dp
 import com.am.stbus.R
 import com.am.stbus.data.models.BusLine
 import com.am.stbus.presentation.screens.common.AppBarScreen
+import com.am.stbus.presentation.screens.common.DetailFabMenu
+import com.am.stbus.presentation.screens.common.DetailFabMenuColours
 import com.am.stbus.presentation.screens.common.ErrorScreen
 import com.am.stbus.presentation.screens.common.LoadingScreen
 import com.am.stbus.presentation.theme.SplitBusTheme
@@ -72,7 +70,7 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import timber.log.Timber
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TimetablesDetailScreen(
     viewModel: TimetablesDetailViewModel = koinViewModel(),
@@ -80,6 +78,7 @@ fun TimetablesDetailScreen(
     busLine: BusLine,
     favourite: Boolean,
     onFavouriteClicked: (BusLine) -> Unit,
+    onMapClicked: (BusLine) -> Unit,
     onBackClicked: () -> Unit
 ) {
 
@@ -105,133 +104,137 @@ fun TimetablesDetailScreen(
         viewModel.getLocalTimetableData(busLine.websiteTitle)
     }
 
-    AppBarScreen(
-        title = title,
-        titleColour = MaterialTheme.colorScheme.secondary,
-        onBackClicked = onBackClicked,
-        actions = {
-            IconButton(
-                onClick = {
-                    onFavouriteClicked(busLine)
-                }
-            ) {
-                Icon(
-                    imageVector = if (favourite) {
-                        Icons.Outlined.Favorite
-                    } else {
-                        Icons.Outlined.FavoriteBorder
-                    },
-                    contentDescription = "Back",
-                    tint = MaterialTheme.colorScheme.secondary
-                )
-            }
-        }
-    ) {
-        if (loading) {
-            LoadingScreen()
-        } else {
-            if (timetableData == null) {
-                Timber.wtf("Error screen se pojavio, loading: $loading i $timetableData")
-                ErrorScreen(title)
+    Box(modifier = Modifier.fillMaxSize()) {
+        AppBarScreen(
+            title = title,
+            titleColour = MaterialTheme.colorScheme.secondary,
+            onBackClicked = onBackClicked
+        ) {
+            if (loading) {
+                LoadingScreen()
             } else {
-                PrimaryTabRow(
-                    selectedTabIndex = currentPage,
-                    containerColor = MaterialTheme.colorScheme.background,
-                    divider = {}
-                ) {
-                    listOfDays.forEachIndexed { index, day ->
-                        Tab(
-                            selected = currentPage == index,
-                            selectedContentColor = MaterialTheme.colorScheme.secondary,
-                            onClick = {
-                                scope.launch {
-                                    pagerState.animateScrollToPage(index)
+                if (timetableData == null) {
+                    Timber.wtf("Error screen se pojavio, loading: $loading i $timetableData")
+                    ErrorScreen(title)
+                } else {
+                    PrimaryTabRow(
+                        selectedTabIndex = currentPage,
+                        containerColor = MaterialTheme.colorScheme.background,
+                        divider = {}
+                    ) {
+                        listOfDays.forEachIndexed { index, day ->
+                            Tab(
+                                selected = currentPage == index,
+                                selectedContentColor = MaterialTheme.colorScheme.secondary,
+                                onClick = {
+                                    scope.launch {
+                                        pagerState.animateScrollToPage(index)
+                                    }
+                                },
+                                text = {
+                                    Text(
+                                        text = day.toStringLocalised()
+                                    )
                                 }
+                            )
+                        }
+                    }
+
+                    HorizontalPager(state = pagerState) { page ->
+                        val departureTimes = when (page) {
+                            0 -> timetableData.workdayItems
+                            1 -> timetableData.saturdayItems
+                            2 -> timetableData.sundayList
+                            else -> emptyList()
+                        }
+
+                        PullToRefreshBox(
+                            isRefreshing = pullToRefreshLoading,
+                            state = pullToRefreshState,
+                            onRefresh = {
+                                viewModel.geRemoteTimetableData(
+                                    websiteTitle = busLine.websiteTitle,
+                                    pullToRefresh = true
+                                )
                             },
-                            text = {
-                                Text(
-                                    text = day.toStringLocalised()
+                            indicator = {
+                                PullToRefreshDefaults.LoadingIndicator(
+                                    modifier = Modifier.align(Alignment.TopCenter),
+                                    state = pullToRefreshState,
+                                    isRefreshing = pullToRefreshLoading,
+                                    color = MaterialTheme.colorScheme.secondary
                                 )
                             }
-                        )
-                    }
-                }
-
-                HorizontalPager(state = pagerState) { page ->
-                    val departureTimes = when (page) {
-                        0 -> timetableData.workdayItems
-                        1 -> timetableData.saturdayItems
-                        2 -> timetableData.sundayList
-                        else -> emptyList()
-                    }
-
-                    PullToRefreshBox(
-                        isRefreshing = pullToRefreshLoading,
-                        state = pullToRefreshState,
-                        onRefresh = {
-                            viewModel.geRemoteTimetableData(
-                                websiteTitle = busLine.websiteTitle,
-                                pullToRefresh = true
-                            )
-                        },
-                        indicator = {
-                            PullToRefreshDefaults.LoadingIndicator(
-                                modifier = Modifier.align(Alignment.TopCenter),
-                                state = pullToRefreshState,
-                                isRefreshing = pullToRefreshLoading,
-                                color = MaterialTheme.colorScheme.secondary
-                            )
-                        }
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 16.dp)
-                                .verticalScroll(rememberScrollState())
                         ) {
-                            Text(
-                                modifier = Modifier.padding(top = 12.dp),
-                                text = timetableData.validFrom
-                            )
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            departureTimes.forEach { timetableRow ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.Center
-                                ) {
-                                    timetableRow.forEach { time ->
-                                        Text(
-                                            modifier = Modifier
-                                                .background(
-                                                    color = MaterialTheme.colorScheme.secondaryContainer,
-                                                    shape = RoundedCornerShape(6.dp)
-                                                )
-                                                .padding(horizontal = 6.dp, vertical = 4.dp),
-                                            text = time,
-                                            color = MaterialTheme.colorScheme.secondary
-                                        )
-                                        Spacer(Modifier.width(14.dp))
-                                    }
-                                }
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp)
+                                    .verticalScroll(rememberScrollState())
+                            ) {
+                                Text(
+                                    modifier = Modifier.padding(top = 12.dp),
+                                    text = timetableData.validFrom
+                                )
 
                                 Spacer(modifier = Modifier.height(12.dp))
+
+                                departureTimes.forEach { timetableRow ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        timetableRow.orEmpty().forEach { time ->
+                                            Text(
+                                                modifier = Modifier
+                                                    .background(
+                                                        color = MaterialTheme.colorScheme.secondaryContainer,
+                                                        shape = RoundedCornerShape(6.dp)
+                                                    )
+                                                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                                                text = time,
+                                                color = MaterialTheme.colorScheme.secondary
+                                            )
+                                            Spacer(Modifier.width(14.dp))
+                                        }
+                                    }
+
+                                    Spacer(modifier = Modifier.height(12.dp))
+                                }
+
+                                Text(
+                                    modifier = Modifier.padding(top = 12.dp),
+                                    text = timetableData.notes
+                                )
+
+                                // Navigacijska traka + FAB izbornik, da ne prekriju napomene
+                                Spacer(modifier = Modifier.height(navBarPadding + FAB_SPACE))
                             }
-
-                            Text(
-                                modifier = Modifier.padding(top = 12.dp),
-                                text = timetableData.notes
-                            )
-
-                            Spacer(modifier = Modifier.height(navBarPadding))
                         }
                     }
                 }
             }
         }
+
+        DetailFabMenu(
+            favourite = favourite,
+            onFavouriteClicked = { onFavouriteClicked(busLine) },
+            // Linija bez broja nema rutu na karti
+            onMapClicked = if (busLine.number.isNotBlank()) {
+                { onMapClicked(busLine) }
+            } else {
+                null
+            },
+            colours = DetailFabMenuColours.secondary(),
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
+        )
     }
 }
+
+// Visina FAB-a (56dp) + razmak izbornika od dna (16dp) + malo zraka
+private val FAB_SPACE = 88.dp
 
 
 sealed class TimetableDetailScreenDay {

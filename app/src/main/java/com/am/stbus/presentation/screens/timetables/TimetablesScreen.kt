@@ -38,7 +38,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,7 +56,9 @@ import com.am.stbus.data.models.BusLine
 import com.am.stbus.data.models.BusLineArea
 import com.am.stbus.data.models.BusLineArea.Companion.getPagerTitle
 import com.am.stbus.data.services.static.CITY_BUS_LINES
+import com.am.stbus.data.services.static.SOLTA_BUS_LINES
 import com.am.stbus.data.services.static.SUBURBAN_AREA_BUS_LINES
+import com.am.stbus.data.services.static.TROGIR_BUS_LINES
 import com.am.stbus.data.services.static.URBAN_AREA_BUS_LINES
 import com.am.stbus.presentation.screens.common.AppBarScreen
 import com.am.stbus.presentation.theme.SplitBusTheme
@@ -79,9 +81,11 @@ fun TimetablesScreen(
         title = stringResource(R.string.nav_timetables),
         titleColour = MaterialTheme.colorScheme.secondary
     ) {
-        PrimaryTabRow(
+        // Scrollable: 5 podrucja ne stanu u fiksne tabove
+        PrimaryScrollableTabRow(
             selectedTabIndex = currentPage,
             containerColor = MaterialTheme.colorScheme.background,
+            edgePadding = 0.dp,
             divider = {}
         ) {
             timetableAreas.forEachIndexed { index, timetableArea ->
@@ -160,7 +164,9 @@ fun BusLineItemView(
 private val timetableAreas = listOf(
     TimetableArea(busLineArea = BusLineArea.City, busLines = CITY_BUS_LINES),
     TimetableArea(busLineArea = BusLineArea.Urban, busLines = URBAN_AREA_BUS_LINES),
-    TimetableArea(busLineArea = BusLineArea.Suburban, busLines = SUBURBAN_AREA_BUS_LINES)
+    TimetableArea(busLineArea = BusLineArea.Suburban, busLines = SUBURBAN_AREA_BUS_LINES),
+    TimetableArea(busLineArea = BusLineArea.Trogir, busLines = TROGIR_BUS_LINES),
+    TimetableArea(busLineArea = BusLineArea.Solta, busLines = SOLTA_BUS_LINES)
 )
 
 data class TimetableArea(
