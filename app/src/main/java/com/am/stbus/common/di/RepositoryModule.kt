@@ -25,6 +25,7 @@
 package com.am.stbus.common.di
 
 import com.am.stbus.domain.repositories.BusStopsRepository
+import com.am.stbus.domain.repositories.FavouritesRepository
 import com.am.stbus.domain.repositories.NewsRepository
 import com.am.stbus.domain.repositories.PrometApiRepository
 import com.am.stbus.domain.repositories.RouteShapesRepository
@@ -50,6 +51,12 @@ val repositoryModule = module {
         BusStopsRepository(
             busStopCachedDao = get(),
             prometApiRepository = get()
+        )
+    }
+
+    single {
+        FavouritesRepository(
+            favouriteItemDao = get()
         )
     }
 

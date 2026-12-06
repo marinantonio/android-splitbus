@@ -41,9 +41,10 @@ val viewModelModule = module {
 
     viewModel {
         MainViewModel(
-            favouritesRoomDbUseCase = get(),
             observeFavouriteBusStopsUseCase = get(),
-            refreshBusStopsUseCase = get()
+            observeFavouriteBusLinesUseCase = get(),
+            addFavouriteUseCase = get(),
+            removeFavouriteUseCase = get()
         )
     }
 

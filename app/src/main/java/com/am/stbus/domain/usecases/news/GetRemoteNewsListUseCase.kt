@@ -22,14 +22,19 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.domain.usecases.stops
+package com.am.stbus.domain.usecases.news
 
-import com.am.stbus.data.models.busstop.BusStop
-import com.am.stbus.domain.repositories.BusStopsRepository
-import kotlinx.coroutines.flow.Flow
+import com.am.stbus.data.models.news.NewsListItem
+import com.am.stbus.domain.repositories.NewsRepository
 
-class ObserveFavouriteBusStopsUseCase(
-    private val busStopsRepository: BusStopsRepository
+class GetRemoteNewsListUseCase(
+    private val newsRepository: NewsRepository
 ) {
-    operator fun invoke(): Flow<List<BusStop>> = busStopsRepository.favouriteBusStops
+    suspend fun run(): Result<List<NewsListItem>> {
+        return try {
+            Result.success(newsRepository.getRemoteNewsList())
+        } catch (exp: Exception) {
+            Result.failure(exp)
+        }
+    }
 }

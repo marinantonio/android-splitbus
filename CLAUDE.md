@@ -155,7 +155,12 @@ and don't expose `Flow`/`StateFlow` to screens.
       transaction), clears the memory cache and returns `true`. It throws on a non-2xx response or
       an empty list, so good data is never overwritten.
 - **Use cases:** `GetBusStopsUseCase` and `RefreshBusStopsUseCase` follow the `Result` convention.
-  `ObserveFavouriteBusStopsUseCase` returns a `Flow`.
+  Favourites use cases are in `domain/usecases/favourites/`, one action each:
+  `ObserveFavouriteBusStopsUseCase` and `ObserveFavouriteBusLinesUseCase` (`run()` returns a `Flow`
+  of ready models), `AddFavouriteUseCase` and `RemoveFavouriteUseCase` (`run(busStop)` /
+  `run(busLine)` → `Result<Unit>`). Stops come from `BusStopsRepository.favouriteBusStops`; the rest
+  goes through `FavouritesRepository` (Koin `single`, owns `FavouriteItemDao`, `favouriteBusLines`
+  and add/remove). The `FavouriteItem` type constants live only in `FavouritesRepository`.
 - **`BusStopsViewModel`** (`loadBusStops()` in `init`): read local → if empty, show the loader →
   `refreshBusStopsUseCase.run()` → on success read again (Home may have just stored the stops; if
   nothing changed it's a memory hit). UI rules, chosen by the user:
@@ -289,9 +294,10 @@ stop and `type = 1` is a bus line.
 - **Add and remove only write to `FavouriteItem`.** The lists update on their own, so never change
   them by hand.
 - Bus stop IDs are the Promet API stop IDs, the same ones older app versions stored. On the first
-  launch after an update, the JOIN returns nothing until stops are cached. `MainViewModel` therefore
-  calls `refreshIfStale()` when the user has any bus stop favourite, and the JOIN fills in once the
-  refresh saves the stops.
+  launch after an update, the JOIN returns nothing until stops are cached. So
+  `BusStopsRepository.favouriteBusStops` (a `channelFlow`) also runs `refreshIfStale()`, at the same
+  time as the DB read, when the user has any bus stop favourite (`hasFavouriteBusStops()`). The JOIN
+  fills in once the refresh saves the stops. `MainViewModel` only collects.
 - **Compare bus stops by `id`, not by equality**, because a refreshed `BusStop` (for example with
   changed routes) is a different object. Bus lines can use `contains()` because the static objects
   never change.

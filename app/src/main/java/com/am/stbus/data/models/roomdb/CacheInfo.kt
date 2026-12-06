@@ -29,10 +29,7 @@ import androidx.room.Entity
 import androidx.room.PrimaryKey
 import org.threeten.bp.ZonedDateTime
 
-/**
- * Kad je neki cache zadnji put spremljen, jedan red po cacheu.
- * Da ne spremamo (i parsiramo) isti storedAt u svakom od ~1500 redova stanica.
- */
+// Oznacava kad je app spremila stanice ili novosti
 @Entity
 data class CacheInfo(
     @PrimaryKey val name: String,

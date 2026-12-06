@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2013 - 2025 Antonio Marin
+ * Copyright (c) 2013 - 2026 Antonio Marin
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,33 +22,34 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.domain.usecases
+package com.am.stbus.data.models.roomdb
 
-import com.am.stbus.data.models.roomdb.FavouriteItem
-import com.am.stbus.data.services.room.FavouriteItemDao
-import kotlinx.coroutines.flow.Flow
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.PrimaryKey
+import com.am.stbus.data.models.news.NewsListItem
 
-class FavouritesRoomDbUseCase(
-    private val favouriteItemDao: FavouriteItemDao
-) {
-    suspend fun getAllTimetable(): List<FavouriteItem> {
-        return favouriteItemDao.getAll()
-    }
+// Popis obavijesti; kad je spremljen pise u CacheInfo (CacheInfo.NEWS_LIST)
+@Entity
+data class NewsListItemCached(
+    @PrimaryKey val url: String,
+    @ColumnInfo(name = "title") val title: String,
+    @ColumnInfo(name = "date") val date: String,
+    @ColumnInfo(name = "summary") val summary: String,
+    @ColumnInfo(name = "position") val position: Int
+)
 
-    fun observeAll(): Flow<List<FavouriteItem>> {
-        return favouriteItemDao.observeAll()
-    }
+fun NewsListItem.toNewsListItemCached(position: Int) = NewsListItemCached(
+    url = url,
+    title = title,
+    date = date,
+    summary = summary,
+    position = position
+)
 
-    suspend fun add(id: Int, type: Int) {
-        favouriteItemDao.insert(
-            FavouriteItem(
-                id = id,
-                type = type
-            )
-        )
-    }
-
-    suspend fun remove(id: Int, type: Int) {
-        favouriteItemDao.delete(id, type)
-    }
-}
+fun NewsListItemCached.toNewsListItem() = NewsListItem(
+    url = url,
+    title = title,
+    date = date,
+    summary = summary
+)

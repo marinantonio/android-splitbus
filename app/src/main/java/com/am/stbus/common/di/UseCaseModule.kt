@@ -24,7 +24,10 @@
 
 package com.am.stbus.common.di
 
-import com.am.stbus.domain.usecases.FavouritesRoomDbUseCase
+import com.am.stbus.domain.usecases.favourites.AddFavouriteUseCase
+import com.am.stbus.domain.usecases.favourites.ObserveFavouriteBusLinesUseCase
+import com.am.stbus.domain.usecases.favourites.ObserveFavouriteBusStopsUseCase
+import com.am.stbus.domain.usecases.favourites.RemoveFavouriteUseCase
 import com.am.stbus.domain.usecases.gmaps.GetBusRouteUseCase
 import com.am.stbus.domain.usecases.gmaps.GetLiveVehiclesFromHubConnection
 import com.am.stbus.domain.usecases.gmaps.GetLiveVehiclesUseCase
@@ -36,7 +39,6 @@ import com.am.stbus.domain.usecases.news.GetRemoteNewsDetailUseCase
 import com.am.stbus.domain.usecases.news.GetRemoteNewsListUseCase
 import com.am.stbus.domain.usecases.stops.GetBusStopArrivalsUseCase
 import com.am.stbus.domain.usecases.stops.GetBusStopsUseCase
-import com.am.stbus.domain.usecases.stops.ObserveFavouriteBusStopsUseCase
 import com.am.stbus.domain.usecases.stops.RefreshBusStopsUseCase
 import com.am.stbus.domain.usecases.timetables.GetLocalTimetableDetailDataUseCase
 import com.am.stbus.domain.usecases.timetables.GetRemoteTimetableDetailDataUseCase
@@ -45,19 +47,31 @@ import org.koin.dsl.module
 val useCaseModule = module {
 
     single {
-        FavouritesRoomDbUseCase(
-            favouriteItemDao = get()
-        )
-    }
-
-    single {
-        GetBusStopsUseCase(
+        ObserveFavouriteBusStopsUseCase(
             busStopsRepository = get()
         )
     }
 
     single {
-        ObserveFavouriteBusStopsUseCase(
+        ObserveFavouriteBusLinesUseCase(
+            favouritesRepository = get()
+        )
+    }
+
+    single {
+        AddFavouriteUseCase(
+            favouritesRepository = get()
+        )
+    }
+
+    single {
+        RemoveFavouriteUseCase(
+            favouritesRepository = get()
+        )
+    }
+
+    single {
+        GetBusStopsUseCase(
             busStopsRepository = get()
         )
     }

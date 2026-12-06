@@ -1,7 +1,7 @@
 /*
  * MIT License
  *
- * Copyright (c) 2013 - 2025 Antonio Marin
+ * Copyright (c) 2013 - 2026 Antonio Marin
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
  * of this software and associated documentation files (the "Software"), to deal
@@ -22,14 +22,26 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.data.models
+package com.am.stbus.domain.usecases.news
 
-import kotlinx.serialization.Serializable
+import com.am.stbus.data.models.news.NewsAttachmentKind
+import com.am.stbus.domain.repositories.NewsRepository
+import java.io.File
 
-@Serializable
-data class BusStop1(
-    val id: Int,
-    val title: Int,
+data class NewsAttachmentFile(
+    val file: File,
+    val kind: NewsAttachmentKind
 )
 
-
+class GetNewsAttachmentUseCase(
+    private val newsRepository: NewsRepository
+) {
+    suspend fun run(url: String): Result<NewsAttachmentFile> {
+        return try {
+            val (file, kind) = newsRepository.getAttachment(url)
+            Result.success(NewsAttachmentFile(file = file, kind = kind))
+        } catch (exp: Exception) {
+            Result.failure(exp)
+        }
+    }
+}

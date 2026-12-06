@@ -76,7 +76,6 @@ object PolylineCodec {
         builder.append((shifted + 63).toInt().toChar())
     }
 
-    // Vraca (vrijednost, indeks iza nje)
     private fun decodeValue(encoded: String, start: Int): Pair<Long, Int> {
         var index = start
         var result = 0L

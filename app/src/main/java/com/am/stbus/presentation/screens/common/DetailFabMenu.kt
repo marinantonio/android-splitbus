@@ -56,8 +56,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.traversalIndex
 import com.am.stbus.R
-
-/** Boje FAB izbornika; svaki detalj ima svoju boju naglaska (stanice tertiary, linije secondary). */
 data class DetailFabMenuColours(
     val container: Color,
     val onContainer: Color,
@@ -83,25 +81,24 @@ data class DetailFabMenuColours(
     }
 }
 
-/**
- * FAB izbornik na detaljima stanice i linije: favoriti i otvaranje karte.
- * [onMapClicked] = null sakrije stavku karte (npr. linija bez broja).
- * Postaviti ga u Box (Alignment.BottomEnd); izbornik sam dodaje razmak od ruba.
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun DetailFabMenu(
+    modifier: Modifier = Modifier,
+    colours: DetailFabMenuColours,
     favourite: Boolean,
     onFavouriteClicked: () -> Unit,
     onMapClicked: (() -> Unit)?,
-    colours: DetailFabMenuColours,
-    modifier: Modifier = Modifier
 ) {
+
     var expanded by rememberSaveable { mutableStateOf(false) }
 
-    BackHandler(expanded) { expanded = false }
+    BackHandler(expanded) {
+        expanded = false
+    }
 
     val menuDescription = stringResource(R.string.detail_fab_menu)
+
     val stateText = stringResource(
         if (expanded) R.string.detail_fab_menu_expanded else R.string.detail_fab_menu_collapsed
     )
@@ -125,7 +122,6 @@ fun DetailFabMenu(
             ) {
                 val imageVector by remember {
                     derivedStateOf {
-                        // + kao u M3 Expressive smjernicama; kad se izbornik otvori postane X
                         if (checkedProgress > 0.5f) Icons.Filled.Close else Icons.Filled.Add
                     }
                 }
@@ -150,7 +146,11 @@ fun DetailFabMenu(
             },
             icon = {
                 Icon(
-                    imageVector = if (favourite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    imageVector = if (favourite) {
+                        Icons.Filled.Favorite
+                    } else {
+                        Icons.Outlined.FavoriteBorder
+                    },
                     contentDescription = null
                 )
             },

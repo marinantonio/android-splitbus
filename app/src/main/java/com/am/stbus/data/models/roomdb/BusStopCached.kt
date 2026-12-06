@@ -35,12 +35,9 @@ import com.am.stbus.data.models.busstop.BusStopRoute
 data class BusStopCached(
     @PrimaryKey val id: Int,
     @ColumnInfo(name = "name") val name: String?,
-    // Koordinate kao obicni stupci (ne GeoJSON), bez JSON dekodiranja i za upite po
-    // podrucju na karti (WHERE latitude BETWEEN ... AND longitude BETWEEN ...)
     @ColumnInfo(name = "latitude") val latitude: Double?,
     @ColumnInfo(name = "longitude") val longitude: Double?,
     @ColumnInfo(name = "routes") val routes: List<BusStopRoute>?,
-    // Redoslijed iz API-ja, da lista izgleda isto i nakon citanja iz baze
     @ColumnInfo(name = "position") val position: Int
 )
 
@@ -48,7 +45,6 @@ fun BusStopCached.toBusStop() = BusStop(
     id = id,
     name = name,
     busStopGeography = if (latitude != null && longitude != null) {
-        // GeoJSON redoslijed: [longitude, latitude]
         BusStopGeography(type = "Point", coordinates = listOf(longitude, latitude))
     } else {
         null

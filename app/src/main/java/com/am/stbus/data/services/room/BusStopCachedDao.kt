@@ -51,6 +51,9 @@ interface BusStopCachedDao {
     )
     fun observeFavouriteBusStops(): Flow<List<BusStopCached>>
 
+    @Query("SELECT EXISTS(SELECT 1 FROM FavouriteItem WHERE type = 0)")
+    suspend fun hasFavouriteBusStops(): Boolean
+
     // Kad su stanice zadnji put spremljene; null ako jos nisu nikad
     @Query("SELECT storedAt FROM CacheInfo WHERE name = '${CacheInfo.BUS_STOPS}'")
     suspend fun getStoredAt(): ZonedDateTime?

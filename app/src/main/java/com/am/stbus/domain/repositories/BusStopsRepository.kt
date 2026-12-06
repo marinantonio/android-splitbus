@@ -32,11 +32,14 @@ import com.am.stbus.data.models.roomdb.toBusStopCached
 import com.am.stbus.data.services.room.BusStopCachedDao
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.threeten.bp.ZonedDateTime
+import timber.log.Timber
+import kotlin.coroutines.cancellation.CancellationException
 
 class BusStopsRepository(
     private val busStopCachedDao: BusStopCachedDao,
@@ -48,9 +51,16 @@ class BusStopsRepository(
     @Volatile
     private var cachedBusStops: List<BusStop>? = null
 
-    // Cita samo omiljene stanice (JOIN s FavouriteItem), zato su favoriti brzi
-    val favouriteBusStops: Flow<List<BusStop>> = busStopCachedDao.observeFavouriteBusStops()
-        .map { rows -> rows.map { it.toBusStop() } }
+    // Cita samo omiljene stanice (JOIN s FavouriteItem), zato su favoriti brzi.
+    // JOIN ne vraca nista dok stanice nisu u bazi (npr. prvo pokretanje nakon azuriranja),
+    // pa ih uz to povucemo s API-ja ako korisnik ima omiljene stanice. Osvjezavanje ide
+    // paralelno, da favoriti iz baze ne cekaju mrezu; kad se stanice spreme, Room ponovno emitira.
+    val favouriteBusStops: Flow<List<BusStop>> = channelFlow {
+        launch { refreshForFavourites() }
+        busStopCachedDao.observeFavouriteBusStops().collect { rows ->
+            send(rows.map { it.toBusStop() })
+        }
+    }
 
     // Mutex: ako Pocetna i Stanice traze osvjezavanje u isto vrijeme, API se zove samo jednom
     private val refreshMutex = Mutex()
@@ -65,6 +75,7 @@ class BusStopsRepository(
         val busStops = withContext(Dispatchers.Default) {
             busStopCachedDao.getAllBusStops().map { it.toBusStop() }.sortedByRouteCount()
         }
+
         if (busStops.isNotEmpty()) {
             cachedBusStops = busStops
         }
@@ -74,7 +85,6 @@ class BusStopsRepository(
     /**
      * Povlaci stanice s API-ja ako ih nema u bazi ili su starije od [BUS_STOPS_REFRESH_DAYS].
      * Vraca true ako su spremljene nove stanice, false ako su postojece jos svjeze.
-     * Baca iznimku ako API ne uspije; stare stanice (ako postoje) tada ostaju.
      */
     suspend fun refreshIfStale(): Boolean = refreshMutex.withLock {
         val storedAt = busStopCachedDao.getStoredAt()
@@ -87,6 +97,18 @@ class BusStopsRepository(
         fetchAndStoreBusStops()
         cachedBusStops = null
         true
+    }
+
+    private suspend fun refreshForFavourites() {
+        try {
+            if (busStopCachedDao.hasFavouriteBusStops()) {
+                refreshIfStale()
+            }
+        } catch (exp: CancellationException) {
+            throw exp
+        } catch (exp: Exception) {
+            Timber.wtf(exp, "refreshIfStale for favourites failed")
+        }
     }
 
     private suspend fun fetchAndStoreBusStops() {

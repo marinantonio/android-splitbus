@@ -24,7 +24,6 @@
 
 package com.am.stbus.presentation
 
-import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -32,21 +31,19 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.am.stbus.data.models.BusLine
 import com.am.stbus.data.models.busstop.BusStop
-import com.am.stbus.data.services.static.findBusLinePerId
-import com.am.stbus.domain.usecases.FavouritesRoomDbUseCase
-import com.am.stbus.domain.usecases.stops.ObserveFavouriteBusStopsUseCase
-import com.am.stbus.domain.usecases.stops.RefreshBusStopsUseCase
+import com.am.stbus.domain.usecases.favourites.AddFavouriteUseCase
+import com.am.stbus.domain.usecases.favourites.ObserveFavouriteBusLinesUseCase
+import com.am.stbus.domain.usecases.favourites.ObserveFavouriteBusStopsUseCase
+import com.am.stbus.domain.usecases.favourites.RemoveFavouriteUseCase
 import kotlinx.coroutines.launch
-import timber.log.Timber
 
 class MainViewModel(
-    private val favouritesRoomDbUseCase: FavouritesRoomDbUseCase,
-    observeFavouriteBusStopsUseCase: ObserveFavouriteBusStopsUseCase,
-    refreshBusStopsUseCase: RefreshBusStopsUseCase
+    private val observeFavouriteBusStopsUseCase: ObserveFavouriteBusStopsUseCase,
+    private val observeFavouriteBusLinesUseCase: ObserveFavouriteBusLinesUseCase,
+    private val addFavouriteUseCase: AddFavouriteUseCase,
+    private val removeFavouriteUseCase: RemoveFavouriteUseCase
 ) : ViewModel() {
 
-    // Obje liste se same osvjeze iz Room Flow-ova kad se favoriti dodaju/brisu
-    // ili kad se stanice osvjeze s API-ja
     var busStopFavourites by mutableStateOf<List<BusStop>>(emptyList())
         private set
 
@@ -54,54 +51,44 @@ class MainViewModel(
         private set
 
     init {
-        // TODO makni nakon mjerenja
-        val start = SystemClock.elapsedRealtime()
-        Timber.d("Timing - MainViewModel init")
+        startObservingFavourites()
+    }
 
+    private fun startObservingFavourites() {
         viewModelScope.launch {
-            observeFavouriteBusStopsUseCase().collect {
-                Timber.d("Timing - favourite stops: ${it.size} after ${SystemClock.elapsedRealtime() - start}ms")
+            observeFavouriteBusStopsUseCase.run().collect {
                 busStopFavourites = it
             }
         }
 
         viewModelScope.launch {
-            favouritesRoomDbUseCase.observeAll().collect { favourites ->
-                Timber.d("Timing - favourite items: ${favourites.size} after ${SystemClock.elapsedRealtime() - start}ms")
-                busLinesFavourites = favourites
-                    .filter { it.type == TYPE_BUS_LINE }
-                    .mapNotNull { findBusLinePerId(it.id) }
-            }
-        }
-
-        viewModelScope.launch {
-            // Stanice s API-ja trebamo samo ako korisnik ima omiljene stanice
-            // (npr. prvo pokretanje nakon azuriranja). Inace ih povuce ekran Stanica.
-            if (favouritesRoomDbUseCase.getAllTimetable().any { it.type == TYPE_BUS_STOP }) {
-                refreshBusStopsUseCase.run()
+            observeFavouriteBusLinesUseCase.run().collect {
+                busLinesFavourites = it
             }
         }
     }
 
-    // Samo upis u bazu; liste se osvjeze same preko Flow-ova
     fun addBusStopToFavourites(busStop: BusStop) {
-        viewModelScope.launch { favouritesRoomDbUseCase.add(busStop.id, TYPE_BUS_STOP) }
+        viewModelScope.launch {
+            addFavouriteUseCase.run(busStop)
+        }
     }
 
     fun removeBusStopFromFavourites(busStop: BusStop) {
-        viewModelScope.launch { favouritesRoomDbUseCase.remove(busStop.id, TYPE_BUS_STOP) }
+        viewModelScope.launch {
+            removeFavouriteUseCase.run(busStop)
+        }
     }
 
     fun addBusLineToFavourites(busLine: BusLine) {
-        viewModelScope.launch { favouritesRoomDbUseCase.add(busLine.id, TYPE_BUS_LINE) }
+        viewModelScope.launch {
+            addFavouriteUseCase.run(busLine)
+        }
     }
 
     fun removeBusLineFromFavourites(busLine: BusLine) {
-        viewModelScope.launch { favouritesRoomDbUseCase.remove(busLine.id, TYPE_BUS_LINE) }
-    }
-
-    private companion object {
-        const val TYPE_BUS_STOP = 0
-        const val TYPE_BUS_LINE = 1
+        viewModelScope.launch {
+            removeFavouriteUseCase.run(busLine)
+        }
     }
 }
