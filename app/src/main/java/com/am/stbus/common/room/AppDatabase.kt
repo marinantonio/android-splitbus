@@ -31,9 +31,12 @@ import com.am.stbus.common.Constants.DB_VERSION
 import com.am.stbus.data.models.roomdb.BusStopCached
 import com.am.stbus.data.models.roomdb.CacheInfo
 import com.am.stbus.data.models.roomdb.FavouriteItem
+import com.am.stbus.data.models.roomdb.NewsDetailCached
+import com.am.stbus.data.models.roomdb.NewsListItemCached
 import com.am.stbus.data.models.roomdb.TimetableDetailDataCached
 import com.am.stbus.data.services.room.BusStopCachedDao
 import com.am.stbus.data.services.room.FavouriteItemDao
+import com.am.stbus.data.services.room.NewsDao
 import com.am.stbus.data.services.room.TimetableDetailDataCachedDao
 
 @Database(
@@ -41,7 +44,9 @@ import com.am.stbus.data.services.room.TimetableDetailDataCachedDao
         FavouriteItem::class,
         TimetableDetailDataCached::class,
         BusStopCached::class,
-        CacheInfo::class
+        CacheInfo::class,
+        NewsListItemCached::class,
+        NewsDetailCached::class
     ],
     version = DB_VERSION
 )
@@ -50,4 +55,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun favouriteItemDao(): FavouriteItemDao
     abstract fun timetableDetailDataCachedDao(): TimetableDetailDataCachedDao
     abstract fun busStopCachedDao(): BusStopCachedDao
+    abstract fun newsDao(): NewsDao
 }

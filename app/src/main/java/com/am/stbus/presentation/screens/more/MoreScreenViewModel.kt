@@ -22,11 +22,11 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.info
+package com.am.stbus.presentation.screens.more
 
 import androidx.lifecycle.ViewModel
 
-class InfoScreenViewModel() : ViewModel() {
+class MoreScreenViewModel() : ViewModel() {
 
     // Todo
 

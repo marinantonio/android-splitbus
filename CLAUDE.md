@@ -78,6 +78,44 @@ auto-wired.
    promet-split.hr for scraping to work. Bus stops are **not** static anymore. They come from the
    API (see below), and `BusStopsData.kt` is legacy.
 
+### News (Obavijesti) and the More tab
+
+The More (Ostalo) tab has three categories, styled like the Favourites headers: **Promet Split**
+(`primary`): News, Promet web and the Promet Split app (`openPrometApp()`: launches
+`hr.prometsplit.mobile`, else Google Play; the package is declared in the manifest `<queries>`);
+**Maps** (`tertiary`): the two interactive maps; **App settings**
+(`onBackground`): Report a bug (a `mailto:` to `DEVELOPER_EMAIL` with the app version and device,
+`Context.reportBug()`, also used by `ErrorScreen`) and About (`AboutScreen`: version, description,
+GitHub, developer card).
+Intents for links and email go through `common/utils/ContextExtensions.kt`, which catches
+`ActivityNotFoundException`.
+
+News is scraped from `promet-split.hr/obavijesti` (only the first page, 10 items, no link to more)
+with the same
+local/remote pattern as timetables:
+
+- **`PrometNewsParser`** (`data/services/news/`) parses the list (`article.c-article-card`) and the
+  detail (`.c-article-detail__body`, old template `.EDN_article_content`). The body is turned into
+  `NewsBlock`s (paragraph, heading, bullet) of styled `NewsSpan`s with absolute links, so the UI
+  renders it natively (`AnnotatedString` + `LinkAnnotation`), not in a WebView. Attachments are
+  `a.c-article-document` (`DocumentDownload.ashx`, type and size from the meta line); gallery and
+  inline images are added as attachments too. URLs on the site contain spaces, so `encodeUrl()`
+  encodes them.
+- **Room (DB v4):** `NewsListItemCached` (with `position`, `storedAt` in `CacheInfo.NEWS_LIST`) and
+  `NewsDetailCached` (`NewsDetail` as kotlinx JSON + `storedAt`). `replaceNewsList` also deletes
+  details that are no longer on the list. The list refreshes in the background after 30 minutes
+  (`NEWS_LIST_REFRESH_MINUTES`), a detail after 24 hours (`NEWS_DETAIL_REFRESH_HOURS`). An empty
+  parse result throws, so good cached data is never overwritten.
+- **Attachments open in the app** (`NewsAttachmentScreen`). Promet sends every attachment as
+  `application/octet-stream` with `Content-Disposition: attachment`, which WebView and the browser
+  can't show, which is why tapping them used to fail. `NewsRepository.getAttachment()` downloads to
+  `cacheDir/news_attachments` (last 10 kept) and detects the type from the file signature. PDFs are
+  rendered with `PdfRenderer` (`PdfDocument`, all calls on one serial dispatcher; `close()` doesn't
+  use `viewModelScope`), images with `BitmapFactory` (downsampled). Anything else, or a broken or
+  protected PDF, shows "Open in browser" instead of crashing. Pinch-zoom is `ZoomState`: at 1x a
+  single finger is left to the `LazyColumn`; when zoomed, vertical pan past the edge scrolls the
+  list.
+
 ### Caching pattern (timetables)
 
 `TimetablesDetailViewModel` loads the cached copy first with `GetLocalTimetableDetailDataUseCase`.
@@ -136,9 +174,9 @@ and don't expose `Flow`/`StateFlow` to screens.
 - **`sortedByRouteCount()`** (in `data/models/busstop/BusStop.kt`) orders stops by the number of
   distinct routes, descending. The sort is stable, so ties keep the API's alphabetical order.
 
-### Interactive maps (`presentation/screens/info/maps/`)
+### Interactive maps (`presentation/screens/more/maps/`)
 
-There are two maps on the Info tab:
+There are two maps on the More (Ostalo) tab:
 
 - **Live buses** (`GmapsScreen`): SignalR vehicles. Tapping a bus selects its line (`selectedLine`).
   From then on, only that line's buses are drawn (`isVisible`), plus its route and a chip. Opening
@@ -220,7 +258,7 @@ All navigation is in `presentation/MainActivity.kt` and uses Navigation 3:
 
 - Routes are `@Serializable` `NavKey` objects/classes at the bottom of the file. Detail keys carry
   the whole model (`BusLine`, `BusStop`), so those models must stay `@Serializable`.
-- `TOP_LEVEL_ROUTES` defines the bottom bar (Favourites/Home, Bus stops, Timetables, Info). The bar
+- `TOP_LEVEL_ROUTES` defines the bottom bar (Favourites/Home, Bus stops, Timetables, More). The bar
   is visible only on top-level routes. Switching tabs keeps the back stack at `[Home, current]`.
 - `rememberViewModelStoreNavEntryDecorator()` scopes ViewModels to each nav entry. Switching tabs
   removes the previous tab's entry, so **each tab's ViewModel is recreated, and its `init` runs
@@ -228,9 +266,9 @@ All navigation is in `presentation/MainActivity.kt` and uses Navigation 3:
   `init` cheap, and keep data that should outlive a tab switch in a singleton repository.
 - Screens receive callbacks such as `onBackClicked` and `onBusLineClicked` and never touch the back
   stack directly.
-- The map keys take optional arguments. `InfoGmapsScreenKey(routeName)` opens Live buses with that
-  line's route selected and the camera fitted to it. `InfoGmapsStopsScreenKey(focusBusStop)` opens
-  Stops zoomed in on that stop with its popup open. Info passes no arguments. The ViewModels apply
+- The map keys take optional arguments. `GmapsScreenKey(routeName)` opens Live buses with that
+  line's route selected and the camera fitted to it. `GmapsStopsScreenKey(focusBusStop)` opens
+  Stops zoomed in on that stop with its popup open. More passes no arguments. The ViewModels apply
   the argument once (`showInitialRoute`/`showInitialStop`), so it isn't reapplied after rotation or
   after the user hides it.
 - **Detail screens** (`BusStopArrivalsDetailScreen`, `TimetablesDetailScreen`) have no app-bar

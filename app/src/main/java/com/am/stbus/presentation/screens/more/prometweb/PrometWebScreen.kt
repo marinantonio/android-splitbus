@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.info.prometweb
+package com.am.stbus.presentation.screens.more.prometweb
 
 import android.view.ViewGroup
 import android.webkit.WebView

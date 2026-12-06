@@ -26,10 +26,13 @@ package com.am.stbus.common
 
 object Constants {
 
-    const val DB_VERSION = 3
+    const val DB_VERSION = 4
 
     const val PROMET_URL = "https://www.promet-split.hr"
-    const val PROMET_NOVOSTI_URL = "http://www.promet-split.hr/obavijesti"
+    const val PROMET_NOVOSTI_URL = "$PROMET_URL/obavijesti"
+    const val PROMET_APP_PACKAGE = "hr.prometsplit.mobile"
+    const val PROMET_APP_PLAY_URL =
+        "https://play.google.com/store/apps/details?id=$PROMET_APP_PACKAGE"
     const val PROMET_API_URL = "https://api.promet-split.hr/Fleet/api/v1/"
     const val PROMET_ALL_LINES_URL = "$PROMET_URL/vozni-red/sve-linije/"
     const val PROMET_ALL_LINE_ID_URL = "$PROMET_URL/vozni-red/sve-linije/linijaid/"
@@ -52,6 +55,12 @@ object Constants {
     // Oblike ruta (GTFS) provjeravamo jednom mjesecno; skidaju se samo ako Promet objavi novi paket
     const val ROUTE_SHAPES_REFRESH_DAYS = 30L
 
+    // Popis obavijesti osvjezavamo u pozadini ako je stariji od 30 minuta
+    const val NEWS_LIST_REFRESH_MINUTES = 30L
+
+    // Sadrzaj obavijesti se rijetko mijenja
+    const val NEWS_DETAIL_REFRESH_HOURS = 24L
+
     // Podrzane gmaps linije
     val ACTIVE_GMAPS_IDS = listOf(
         10, 31, 32, 60, 71, 72, 81, 82,
@@ -61,6 +70,8 @@ object Constants {
 
     // O Aplikaciji
     const val GITHUB_URL = "https://github.com/marinantonio/android-splitbus"
+    const val DEVELOPER_GITHUB_URL = "https://github.com/marinantonio"
+    const val DEVELOPER_EMAIL = "antonio.dev@marin.ie"
     const val FACEBOOK_URL = "https://www.facebook.com/splitbuss/"
     const val LINKEDIN_URL = "https://www.linkedin.com/in/antoniomarin91/"
     const val WEBSITE_URL = "https://marinantonio.github.io/"

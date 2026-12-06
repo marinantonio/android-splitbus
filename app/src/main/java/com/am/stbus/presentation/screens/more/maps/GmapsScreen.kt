@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.info.maps
+package com.am.stbus.presentation.screens.more.maps
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
@@ -67,7 +67,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun GmapsScreen(
     viewModel: GmapsScreenViewModel = koinViewModel(),
-    // Linija odabrana na detalju linije (npr. "9"); null = karta otvorena iz Informacija
+    // Linija odabrana na detalju linije (npr. "9"); null = karta otvorena s kartice Ostalo
     initialRouteName: String? = null,
     onBackClicked: () -> Unit
 ) {
@@ -157,7 +157,7 @@ fun GmapsScreen(
 
     AppBarScreen(
         title = stringResource(R.string.information_gmaps_title),
-        titleColour = MaterialTheme.colorScheme.onBackground,
+        titleColour = MaterialTheme.colorScheme.tertiary,
         onBackClicked = onBackClicked,
         actions = {
             LocationPermissionAction(locationPermission)

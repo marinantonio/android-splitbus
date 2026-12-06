@@ -29,7 +29,7 @@
     <string name="nav_favourites">Favourites</string>
     <string name="nav_bus_stops">Bus stops</string>
     <string name="nav_timetables">Timetables</string>
-    <string name="nav_information">Information</string>
+    <string name="nav_more">More</string>
     <string name="nav_settings">Settings</string>
 
 
@@ -181,7 +181,7 @@
     <string name="about_faq">FAQ</string>
     <string name="about_licenses">Licenses</string>
     <string name="about_dev_name">Antonio Marin</string>
-    <string name="about_dev_desc">App written and maintained by Antonio Marin. For all bug reports, suggestions, etc. feel free to reach out using the contact form.</string>
+    <string name="about_dev_desc">App written and maintained by Antonio Marin. For bug reports, ideas or questions, feel free to get in touch by email. Anyone interested in contributing can find the code on GitHub.</string>
     <string name="about_contact">Contact</string>
     <string name="about_linkedin">LinkedIn</string>
     <string name="about_website">Website</string>
@@ -384,5 +384,40 @@
     <string name="buss3">Stomorska - Gornje Selo</string>
     <string name="buss4">Rogač - Grohote - Nečujam</string>
 
+
+    <!-- More -->
+    <string name="more_category_promet">Promet Split</string>
+    <string name="more_category_maps">Maps</string>
+    <string name="more_category_app">App settings</string>
+    <string name="more_promet_app_title">Promet Split App</string>
+    <string name="more_promet_app_desc">Buy tickets and manage your Promet Split account in the official app</string>
+    <string name="more_report_bug_title">Report a bug</string>
+    <string name="more_report_bug_desc">Something isn\'t working? Send an email to the developer</string>
+    <string name="more_about_desc">App version, description and source code</string>
+    <string name="report_bug_email_subject">Split Bus - Bug report</string>
+    <string name="report_bug_email_body">Please describe the problem:</string>
+    <string name="error_no_app_for_link">No app found to open this link</string>
+    <string name="error_no_email_app">No email app found. You can write to %1$s</string>
+
+    <!-- News -->
+    <string name="news_title">News</string>
+    <string name="news_today">Today</string>
+    <string name="news_yesterday">Yesterday</string>
+    <string name="news_error_title">Couldn\'t load news</string>
+    <string name="news_error_desc">Check your internet connection or open the Promet Split website.</string>
+    <string name="news_retry">Try again</string>
+    <string name="news_open_in_browser">Open in browser</string>
+    <string name="news_share">Share</string>
+    <string name="news_attachments">Attachments</string>
+    <string name="news_attachment_image">Image</string>
+    <string name="news_attachment_unsupported_title">Preview not available</string>
+    <string name="news_attachment_unsupported_desc">This file can\'t be shown in the app. You can open it in the browser.</string>
+    <string name="news_attachment_error_title">Couldn\'t download the file</string>
+
+    <!-- About -->
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_source_code">Source code on GitHub</string>
+    <string name="about_dev_role">Developer</string>
+    <string name="about_email">Email</string>
 </resources>
 

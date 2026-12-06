@@ -29,6 +29,11 @@ import com.am.stbus.domain.usecases.gmaps.GetBusRouteUseCase
 import com.am.stbus.domain.usecases.gmaps.GetLiveVehiclesFromHubConnection
 import com.am.stbus.domain.usecases.gmaps.GetLiveVehiclesUseCase
 import com.am.stbus.domain.usecases.gmaps.RefreshRouteShapesUseCase
+import com.am.stbus.domain.usecases.news.GetLocalNewsDetailUseCase
+import com.am.stbus.domain.usecases.news.GetLocalNewsListUseCase
+import com.am.stbus.domain.usecases.news.GetNewsAttachmentUseCase
+import com.am.stbus.domain.usecases.news.GetRemoteNewsDetailUseCase
+import com.am.stbus.domain.usecases.news.GetRemoteNewsListUseCase
 import com.am.stbus.domain.usecases.stops.GetBusStopArrivalsUseCase
 import com.am.stbus.domain.usecases.stops.GetBusStopsUseCase
 import com.am.stbus.domain.usecases.stops.ObserveFavouriteBusStopsUseCase
@@ -104,6 +109,36 @@ val useCaseModule = module {
     single {
         GetRemoteTimetableDetailDataUseCase(
             timetablesRepository = get()
+        )
+    }
+
+    single {
+        GetLocalNewsListUseCase(
+            newsRepository = get()
+        )
+    }
+
+    single {
+        GetRemoteNewsListUseCase(
+            newsRepository = get()
+        )
+    }
+
+    single {
+        GetLocalNewsDetailUseCase(
+            newsRepository = get()
+        )
+    }
+
+    single {
+        GetRemoteNewsDetailUseCase(
+            newsRepository = get()
+        )
+    }
+
+    single {
+        GetNewsAttachmentUseCase(
+            newsRepository = get()
         )
     }
 

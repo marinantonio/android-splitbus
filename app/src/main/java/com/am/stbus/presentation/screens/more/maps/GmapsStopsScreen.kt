@@ -22,7 +22,7 @@
  * SOFTWARE.
  */
 
-package com.am.stbus.presentation.screens.info.maps
+package com.am.stbus.presentation.screens.more.maps
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Box
@@ -92,7 +92,7 @@ private const val FOCUS_STOP_ZOOM = 16.5f
 @Composable
 fun GmapsStopsScreen(
     viewModel: GmapsStopsViewModel = koinViewModel(),
-    // Stanica s detalja stanice: karta se otvori na njoj s otvorenim popupom; null = iz Informacija
+    // Stanica s detalja stanice: karta se otvori na njoj s otvorenim popupom; null = s kartice Ostalo
     focusBusStop: BusStop? = null,
     onBackClicked: () -> Unit
 ) {
@@ -118,7 +118,7 @@ fun GmapsStopsScreen(
 
     AppBarScreen(
         title = stringResource(R.string.information_gmaps_stops_title),
-        titleColour = MaterialTheme.colorScheme.onBackground,
+        titleColour = MaterialTheme.colorScheme.tertiary,
         onBackClicked = onBackClicked,
         actions = {
             LocationPermissionAction(locationPermission)

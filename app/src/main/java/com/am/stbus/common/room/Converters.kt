@@ -26,6 +26,7 @@ package com.am.stbus.common.room
 
 import androidx.room.TypeConverter
 import com.am.stbus.data.models.busstop.BusStopRoute
+import com.am.stbus.data.models.news.NewsDetail
 import com.am.stbus.data.models.timetables.TimetableDetailData
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -58,6 +59,17 @@ class Converters {
     @TypeConverter
     fun toBusStopRoutes(value: String?): List<BusStopRoute>? {
         return value?.let { json.decodeFromString<List<BusStopRoute>>(it) }
+    }
+
+    // Obavijesti su @Serializable (sealed NewsBlock), pa kotlinx.serialization
+    @TypeConverter
+    fun fromNewsDetail(value: NewsDetail): String {
+        return json.encodeToString(value)
+    }
+
+    @TypeConverter
+    fun toNewsDetail(value: String): NewsDetail {
+        return json.decodeFromString<NewsDetail>(value)
     }
 
     @TypeConverter

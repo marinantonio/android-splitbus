@@ -40,5 +40,6 @@ data class CacheInfo(
 ) {
     companion object {
         const val BUS_STOPS = "bus_stops"
+        const val NEWS_LIST = "news_list"
     }
 }

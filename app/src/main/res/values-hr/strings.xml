@@ -29,7 +29,7 @@
     <string name="nav_favourites">Favoriti</string>
     <string name="nav_bus_stops">Stanice</string>
     <string name="nav_timetables">Vozni redovi</string>
-    <string name="nav_information">Informacije</string>
+    <string name="nav_more">Ostalo</string>
     <string name="nav_settings">Postavke</string>
 
     <!-- Favourites -->
@@ -171,7 +171,7 @@
 
 
     <!-- About -->
-    <string name="about_app_desc">Split Bus olakšava građanima i posjetiteljima Splita svakodnevno snalaženje u javnom prijevozu. Aplikacije je besplatna, bez reklama, te otvorenog koda.
+    <string name="about_app_desc">Split Bus olakšava građanima i posjetiteljima Splita svakodnevno snalaženje u javnom prijevozu. Aplikacija je besplatna, bez reklama, te otvorenog koda.
     \n\nSvi podatci u aplikaciji preuzimaju se s internet stranice prijevoznika Promet d.o.o., Split pa u nikakvom slučaju ne mogu biti odgovoran za njihovu dostupnost i točnost.</string>
     <string name="about_changelog">Promjene</string>
     <string name="about_github">GitHub</string>
@@ -179,7 +179,7 @@
     <string name="about_faq">ČPP</string>
     <string name="about_licenses">Licence</string>
     <string name="about_dev_name">Antonio Marin</string>
-    <string name="about_dev_desc">Aplikaciju napisao i održava Antonio Marin, a svi zainteresirani za sudjelovanje u razvoju nek provjere GitHub. Za ostala pitanja, prijave, ideje i sl. javite se koristeći Kontakt tipku!</string>
+    <string name="about_dev_desc">Aplikaciju je napisao i održava Antonio Marin. Za prijave grešaka, ideje i pitanja javite se e-mailom, a svi zainteresirani za sudjelovanje u razvoju neka provjere GitHub.</string>
     <string name="about_contact">Kontakt</string>
     <string name="about_linkedin">LinkedIn</string>
     <string name="about_website">Website</string>
@@ -387,4 +387,39 @@
     <string name="buss3">Stomorska - Gornje Selo</string>
     <string name="buss4">Rogač - Grohote - Nečujam</string>
 
+
+    <!-- Ostalo -->
+    <string name="more_category_promet">Promet Split</string>
+    <string name="more_category_maps">Karte</string>
+    <string name="more_category_app">Postavke aplikacije</string>
+    <string name="more_promet_app_title">Promet Split aplikacija</string>
+    <string name="more_promet_app_desc">Kupujte karte i upravljajte svojim Promet Split računom u službenoj aplikaciji</string>
+    <string name="more_report_bug_title">Prijavi grešku</string>
+    <string name="more_report_bug_desc">Nešto ne radi? Pošaljite e-mail autoru aplikacije</string>
+    <string name="more_about_desc">Verzija, opis i izvorni kod aplikacije</string>
+    <string name="report_bug_email_subject">Split Bus - Prijava greške</string>
+    <string name="report_bug_email_body">Molimo opišite problem:</string>
+    <string name="error_no_app_for_link">Nije pronađena aplikacija za otvaranje ove poveznice</string>
+    <string name="error_no_email_app">Nije pronađena aplikacija za e-poštu. Možete pisati na %1$s</string>
+
+    <!-- Obavijesti -->
+    <string name="news_title">Obavijesti</string>
+    <string name="news_today">Danas</string>
+    <string name="news_yesterday">Jučer</string>
+    <string name="news_error_title">Obavijesti nije moguće učitati</string>
+    <string name="news_error_desc">Provjerite internetsku vezu ili otvorite Prometovu web stranicu.</string>
+    <string name="news_retry">Pokušaj ponovno</string>
+    <string name="news_open_in_browser">Otvori u pregledniku</string>
+    <string name="news_share">Podijeli</string>
+    <string name="news_attachments">Privici</string>
+    <string name="news_attachment_image">Slika</string>
+    <string name="news_attachment_unsupported_title">Pregled nije dostupan</string>
+    <string name="news_attachment_unsupported_desc">Ovu datoteku nije moguće prikazati u aplikaciji. Možete je otvoriti u pregledniku.</string>
+    <string name="news_attachment_error_title">Datoteku nije moguće preuzeti</string>
+
+    <!-- O aplikaciji -->
+    <string name="about_version">Verzija %1$s (%2$d)</string>
+    <string name="about_source_code">Izvorni kod na GitHubu</string>
+    <string name="about_dev_role">Autor aplikacije</string>
+    <string name="about_email">E-mail</string>
 </resources>
